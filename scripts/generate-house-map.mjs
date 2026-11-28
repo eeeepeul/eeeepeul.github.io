@@ -1,17 +1,34 @@
-// Makes the picture of the room of the second pages and the floor the matches walk on from the supplied plan of the house.
-//   node scripts/generate-house-map.mjs <plan.png>
-// - public/media/house-map-pixel.png: the plan in its own pixels (1024 x 800), laid in the middle of a 1200 x 900 sheet of the
-//   plan's dark outside, so the picture is 4:3 as the room is and drawn 4800 / 1200 = 4 room pixels for each of its pixels
-//   (hard squares: image-rendering: pixelated).
-// - lib/house-map-walk.mjs: 200 x 150 cells of 6 x 6 pixels of that sheet. A cell is floor when it is nearly all white; walls,
-//   the doors (a match keeps to the corridors and does not go into the rooms, so a door is a wall to it), the house's own
-//   walls and stairs, the plants and the dark outside are not. Only the largest connected floor is kept, and it is kept
-//   CLEARANCE cells away from everything that is not floor, so that a match never stands on or against a wall.
+// Makes the picture of the room of the second pages and the floor the matches walk on from the supplied plans of the house.
+//   node scripts/generate-house-map.mjs scripts/house-plan-walls.png scripts/house-plan-picture.png
+// - the walls plan: the plan with a white floor and its doors marked grey (1024 x 800, or already laid in the sheet);
+// - the picture: the same plan furnished and coloured (1024 x 800), which is what the page shows. Without it the walls plan
+//   is shown.
+// - public/media/house-map-room.png: the picture in its own pixels, laid in the middle of a 1200 x 900 sheet of its dark
+//   outside, so it is 4:3 as the room is and drawn 4800 / 1200 = 4 room pixels for each of its pixels (hard squares:
+//   image-rendering: pixelated).
+//   Its shadows are evened out first (scripts/house-shadows.mjs), and its mushrooms' heads taken off
+//   (scripts/house-mushrooms.mjs) into lib/house-mushroom-heads.mjs. Everything shown is in one set of colours
+//   (scripts/house-palette.mjs).
+// - lib/house-map-walk.mjs: 200 x 150 cells of 6 x 6 pixels of that sheet. A cell is floor when it is nearly all white in the
+//   walls plan AND nearly all bare corridor in the picture (so furniture, cushions, lamps and mushrooms standing in a
+//   corridor are walked round); walls, the doors (a match keeps to the corridors and does not go into the rooms, so a door is
+//   a wall to it), the house's own walls and stairs and the dark outside are not. Only the largest connected floor is kept,
+//   and it is kept CLEARANCE cells away from everything that is not floor, so that a match never stands on or against a wall.
 import { writeFileSync } from 'node:fs'
 import sharp from 'sharp'
+import { tidyShadows } from './house-shadows.mjs'
+import { cutMushroomHeads } from './house-mushrooms.mjs'
+import { inPalette } from './house-palette.mjs'
+import { keepOwnColours } from './house-keep.mjs'
+import { cleanReds } from './house-reds.mjs'
 
 const SOURCE = process.argv[2]
-if (!SOURCE) throw new Error('usage: node scripts/generate-house-map.mjs <plan.png>')
+if (!SOURCE) throw new Error('usage: node scripts/generate-house-map.mjs <walls.png> [picture.png]')
+const PICTURE = process.argv[3] ?? SOURCE
+const CORRIDOR = [43, 45, 41] // the bare floor of the picture's corridors
+// pixels this near a wall of the walls plan are the walls' own edges in the picture (drawn a little thicker there), not
+// things standing in the way
+const WALL_EDGE = 3
 const SHEET = { width: 1200, height: 900 }
 const CELLS = { width: 200, height: 150 }
 const CELL = SHEET.width / CELLS.width // 6
@@ -31,32 +48,77 @@ const at = (x, y) => {
 const outside = at(offsetX + 5, offsetY + 5).slice(0, 3)
 
 // ---- the picture ----
-const sheet = await sharp({ create: { width: SHEET.width, height: SHEET.height, channels: 3, background: { r: outside[0], g: outside[1], b: outside[2] } } })
-  .composite([{ input: await sharp(SOURCE).flatten({ background: { r: outside[0], g: outside[1], b: outside[2] } }).png().toBuffer(), left: offsetX, top: offsetY }])
+const picture = await sharp(PICTURE).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+const pictureX = Math.round((SHEET.width - picture.info.width) / 2)
+const pictureY = Math.round((SHEET.height - picture.info.height) / 2)
+const [outR, outG, outB] = PICTURE === SOURCE ? picture.data : inPalette([picture.data[0], picture.data[1], picture.data[2]])
+const dark = { r: outR, g: outG, b: outB }
+// the picture that is shown has its shadows evened out (the floor below is still read from the picture as supplied)
+const tidied = PICTURE === SOURCE ? picture.data : tidyShadows(picture.data, picture.info.width, picture.info.height)
+// and its mushrooms' heads taken off, to be laid back over it one by one (they move on the page)
+// the same picture in the one set of colours it is shown in (scripts/house-palette.mjs)
+// (the mushrooms and the flower garden keep the colours they came in: scripts/house-keep.mjs)
+const painted = PICTURE === SOURCE ? tidied : keepOwnColours(cleanReds(tidyShadows(picture.data, picture.info.width, picture.info.height, inPalette), tidied, picture.info.width), tidied, picture.info.width, picture.info.height)
+const { background: shown, heads } = PICTURE === SOURCE ? { background: tidied, heads: [] } : cutMushroomHeads(tidied, picture.info.width, painted, inPalette)
+const sheet = await sharp({ create: { width: SHEET.width, height: SHEET.height, channels: 3, background: dark } })
+  .composite([{ input: await sharp(shown, { raw: { width: picture.info.width, height: picture.info.height, channels: 4 } }).flatten({ background: dark }).png().toBuffer(), left: pictureX, top: pictureY }])
   .png({ palette: false, compressionLevel: 9 })
   .toBuffer()
-writeFileSync('public/media/house-map-pixel.png', sheet)
+writeFileSync('public/media/house-map-room.png', sheet)
+const headLines = []
+for (const head of heads) {
+  const png = await sharp(head.rgba, { raw: { width: head.width, height: head.height, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
+  headLines.push(`  { name: '${head.name}', x: ${head.x + pictureX}, y: ${head.y + pictureY}, width: ${head.width}, height: ${head.height}, src: 'data:image/png;base64,${png.toString('base64')}' },`)
+}
+writeFileSync(
+  'lib/house-mushroom-heads.mjs',
+  `// GENERATED by scripts/generate-house-map.mjs: the heads of the mushrooms in the picture of the house, each a small
+// picture of its own, with its place in the sheet (1200 x 900 pixels). The picture itself is without them.
+export const HOUSE_SHEET = Object.freeze({ width: ${SHEET.width}, height: ${SHEET.height} })
 
+export const HOUSE_MUSHROOM_HEADS = Object.freeze([
+${headLines.join('\n')}
+])
+`
+)
 // ---- the floor ----
 const isWhite = ([r, g, b, a]) => a >= 200 && r >= 245 && g >= 245 && b >= 240
 // a door is drawn as a thin grey mark in the wall: a cell with some of it is a way through
 const isDoor = ([r, g, b, a]) => a >= 200 && Math.abs(r - g) <= 3 && Math.abs(g - b) <= 3 && r >= 185 && r <= 220
 const DOOR_SHARE = 0.1 // (a door is a wall to a match: it does not go into the rooms)
+// is there nothing standing on this pixel of the sheet: bare corridor in the picture, or the drawn edge of a wall?
+const isBare = (x, y) => {
+  if (PICTURE === SOURCE) return true
+  const px = x - pictureX
+  const py = y - pictureY
+  if (px < 0 || py < 0 || px >= picture.info.width || py >= picture.info.height) return false
+  const i = (py * picture.info.width + px) * 4
+  if (CORRIDOR.every((value, channel) => Math.abs(picture.data[i + channel] - value) <= 4)) return true
+  for (let dy = -WALL_EDGE; dy <= WALL_EDGE; dy += 1) {
+    for (let dx = -WALL_EDGE; dx <= WALL_EDGE; dx += 1) {
+      const near = at(x + dx, y + dy)
+      if (!near || !(isWhite(near) || isDoor(near))) return true
+    }
+  }
+  return false
+}
 let floor = []
 for (let cy = 0; cy < CELLS.height; cy += 1) {
   const row = []
   for (let cx = 0; cx < CELLS.width; cx += 1) {
     let white = 0
     let door = 0
+    let bare = 0
     for (let y = 0; y < CELL; y += 1) {
       for (let x = 0; x < CELL; x += 1) {
+        if (isBare(cx * CELL + x, cy * CELL + y)) bare += 1
         const p = at(cx * CELL + x, cy * CELL + y)
         if (!p) continue
         if (isWhite(p)) white += 1
         else if (isDoor(p)) door += 1
       }
     }
-    row.push(white / (CELL * CELL) >= FLOOR_SHARE && door / (CELL * CELL) < DOOR_SHARE)
+    row.push(white / (CELL * CELL) >= FLOOR_SHARE && door / (CELL * CELL) < DOOR_SHARE && bare / (CELL * CELL) >= FLOOR_SHARE)
   }
   floor.push(row)
 }
@@ -162,10 +224,10 @@ while (spawn.length < 6) {
 }
 
 const rows = keep.map((row) => row.map((v) => (v ? '.' : '#')).join(''))
-const text = `// GENERATED by scripts/generate-house-map.mjs from the supplied plan of the house (public/media/house-map-pixel.png is the plan
-// laid in a 1200 x 900 sheet): the floor is what is white (or the grey of a door) in it; its walls, the house's own walls and
-// stairs, its plants and the dark outside are not; then kept to one connected floor, so that every place a match may go can be
-// reached from every other, through the doors. One cell is 6 x 6 pixels of the picture: 200 x 150 cells.
+const text = `// GENERATED by scripts/generate-house-map.mjs from the supplied plans of the house (the picture shown is
+// public/media/house-map-room.png, 1024 x 800 laid in a 1200 x 900 sheet): the floor is what is white in the walls plan and
+// bare corridor in the picture; walls, doors, furniture and the dark outside are not; then kept to one connected floor, so
+// that every place a match may go can be reached from every other. One cell is 6 x 6 pixels of the picture: 200 x 150 cells.
 // '.' is floor a match may walk on, '#' is not.
 export const HOUSE_MAP_WALK_ROWS = [
 ${rows.map((row) => `  '${row}',`).join('\n')}
@@ -201,6 +263,6 @@ export const HOUSE_MAP_WALK = Object.freeze({
 })
 `
 writeFileSync('lib/house-map-walk.mjs', text)
-console.log('sheet', SHEET.width, 'x', SHEET.height, 'offset', offsetX, offsetY, 'outside', outside)
+console.log('sheet', SHEET.width, 'x', SHEET.height, 'walls offset', offsetX, offsetY, 'picture offset', pictureX, pictureY, 'outside', outside)
 console.log('floor cells', floor.flat().filter(Boolean).length, 'largest connected', firstPass.size, 'kept with clearance', secondPass.size)
 console.log('spawn', spawn.map(({ x, y, d }) => `${x}:${y}(d${d})`).join(' '))

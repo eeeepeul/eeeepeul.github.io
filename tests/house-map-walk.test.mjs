@@ -38,7 +38,11 @@ test('the walls and the outside are not floor, the corridors are, and the rooms 
   // wall at 75:63 (75:66), the room under the hall (100:100), the top left room (30:25) and a room of the right side (160:60)
   ;[[106, 81], [75, 66], [100, 100], [30, 25], [160, 60]].forEach(([x, y]) => assert.equal(walkable(x, y), false, `room ${x}:${y}`))
   // the corridor along the bottom of the house is floor
-  ;[[100, 123], [75, 125], [50, 127]].forEach(([x, y]) => assert.equal(walkable(x, y), true, `${x}:${y}`))
+  ;[[100, 123], [75, 125], [50, 122]].forEach(([x, y]) => assert.equal(walkable(x, y), true, `${x}:${y}`))
+})
+
+test('what stands in a corridor in the picture is walked round: the two cushions by the front stairs and two mushrooms', () => {
+  ;[[85, 126], [110, 126], [37, 129], [132, 111]].forEach(([x, y]) => assert.equal(walkable(x, y), false, `${x}:${y}`))
 })
 
 test('the floor keeps away from the edge of the sheet and from the dark outside (the generator keeps a cell round every floor cell)', () => {

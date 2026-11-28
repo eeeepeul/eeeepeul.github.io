@@ -6,6 +6,7 @@ import {
   HOUSE_INTERIOR_LAYER_ORDER,
   HOUSE_INTERIOR_MAP,
 } from '../../lib/house-interior-map.mjs'
+import { HOUSE_MUSHROOM_HEADS, HOUSE_SHEET } from '../../lib/house-mushroom-heads.mjs'
 import {
   HOUSE_INTERIOR_PIXEL_HEIGHT,
   HOUSE_INTERIOR_PIXEL_BUFFER_HEIGHT,
@@ -471,7 +472,7 @@ export function HouseInteriorTilemap({ map = HOUSE_INTERIOR_MAP }) {
       draggable: false,
       'aria-hidden': 'true',
     }),
-    // The picture of the house seen from above (the supplied plan in its own pixels, 1024 x 800, laid in the middle of a
+    // The picture of the house seen from above (the supplied furnished plan in its own pixels, 1024 x 800, laid in the middle of a
     // 1200 x 900 sheet of its dark outside so that it is 4:3 as the map is; scripts/generate-house-map.mjs makes it),
     // laid over the drawn room as the background the matches walk on. Each of its pixels is drawn as a hard square
     // (image-rendering: pixelated), 4 of the room's pixels wide when the room is shown at its size (4800 / 1200), so it does
@@ -479,7 +480,7 @@ export function HouseInteriorTilemap({ map = HOUSE_INTERIOR_MAP }) {
     // (lib/house-map-walk.mjs).
     createElement('img', {
       className: 'house-interior-map-picture',
-      src: assetPath('media/house-map-pixel.png'),
+      src: assetPath('media/house-map-room.png'),
       width: 1200,
       height: 900,
       alt: '',
@@ -487,6 +488,33 @@ export function HouseInteriorTilemap({ map = HOUSE_INTERIOR_MAP }) {
       draggable: false,
       'aria-hidden': 'true',
     }),
+    // The mushrooms' heads, laid over their stems in the picture, each nodding from side to side by one of the
+    // picture's pixels in jumps, as in stop motion; no two in step.
+    createElement(
+      'div',
+      { className: 'house-mushrooms', 'aria-hidden': 'true' },
+      HOUSE_MUSHROOM_HEADS.map((head, index) =>
+        createElement('img', {
+          key: head.name,
+          className: 'house-mushroom-head',
+          src: head.src,
+          width: head.width,
+          height: head.height,
+          alt: '',
+          draggable: false,
+          style: {
+            left: `${(head.x / HOUSE_SHEET.width) * 100}%`,
+            top: `${(head.y / HOUSE_SHEET.height) * 100}%`,
+            width: `${(head.width / HOUSE_SHEET.width) * 100}%`,
+            height: `${(head.height / HOUSE_SHEET.height) * 100}%`,
+            // one picture pixel, as a share of the head's own width
+            '--nod': `${100 / head.width}%`,
+            animationDuration: `${1.4 + (index % 4) * 0.2}s`,
+            animationDelay: `-${((index * 7) % 16) / 10}s`,
+          },
+        })
+      )
+    ),
     layers
   )
 }

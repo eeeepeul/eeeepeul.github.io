@@ -5139,6 +5139,13 @@ button:focus-visible,
 }
 
 
+/* the mushrooms' heads keep still for those who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .house-mushroom-head {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -6221,7 +6228,7 @@ html[data-force-landscape] .stage {
 }
 
 /* ---- the room of the second pages: the house picture as the ground ---- */
-/* The picture (media/house-map-pixel.png, the supplied plan of the house) lies over the drawn room, the whole size of the
+/* The picture (media/house-map-room.png, the supplied plan of the house) lies over the drawn room, the whole size of the
    map, so the matches walk on it as they walked on the room. */
 .house-interior-map-picture {
   position: absolute;
@@ -6233,6 +6240,42 @@ html[data-force-landscape] .stage {
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
+}
+
+/* the heads of the mushrooms in the picture (HouseInteriorTilemap): over their stems, nodding a picture pixel to the
+   left and to the right in four held poses, as in stop motion */
+.house-mushrooms {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.house-mushroom-head {
+  position: absolute;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  user-select: none;
+  animation: house-mushroom-nod 1.6s steps(1, end) infinite;
+}
+
+@keyframes house-mushroom-nod {
+  0% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(calc(var(--nod) * -1));
+  }
+
+  50% {
+    transform: translateX(0);
+  }
+
+  75% {
+    transform: translateX(var(--nod));
+  }
 }
 
 /* As close as the supplied view: the room (1412 wide) shows 588 of the picture's 2000, so the picture is drawn 2.4
