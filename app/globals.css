@@ -6325,6 +6325,13 @@ html[data-force-landscape] .stage {
   width: 100%;
 }
 
+/* in the house a match stands on its feet: the place it walks to is under its shoes (not its middle), so its feet are on
+   the floor of the corridor or room it is in and never on a wall below it */
+.experience-shell.second-stage .character-world .wandering-character-entity,
+.experience-shell.second-stage .character-world > .wandering-character {
+  transform: translate3d(-50%, -96%, 0) !important;
+}
+
 /* ---- box 6: the house of red particles (StageModel), turning in the box ---- */
 .second-stage__box--small-map {
   display: block;
