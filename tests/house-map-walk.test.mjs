@@ -1,10 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
 
 import { HOUSE_MAP_WALK, HOUSE_MAP_WALK_ROWS } from '../lib/house-map-walk.mjs'
 import { advanceWanderState, createInteriorNavigation, createWanderState } from '../lib/house-interior-navigation.mjs'
+import { DOORS, PATHS, ROOMS, offLine } from '../scripts/house-floor.mjs'
 
+// places are given in the picture's own pixels; it lies 88, 50 into the sheet, whose cells are 6 pixels
+const cellOf = (x, y) => [Math.floor((x + 88) / 6), Math.floor((y + 50) / 6)]
 const walkable = (x, y) => HOUSE_MAP_WALK_ROWS[y]?.[x] === '.'
+const walkableNear = (x, y, reach = 2) => {
+  const [cx, cy] = cellOf(x, y)
+  for (let dy = -reach; dy <= reach; dy += 1) for (let dx = -reach; dx <= reach; dx += 1) if (walkable(cx + dx, cy + dy)) return true
+  return false
+}
 
 test('the floor of the house picture is 200 x 150 cells, 4:3 as the picture', () => {
   assert.equal(HOUSE_MAP_WALK.width, 200)
@@ -28,58 +39,86 @@ test('every place a match may go can be reached from every other (one floor, thr
     }
   }
   assert.equal(seen.size, navigation.walkableCells.length)
-  assert.ok(seen.size > 1500)
+  assert.ok(seen.size > 6000)
 })
 
-test('the walls and the outside are not floor, the corridors are, and the rooms are not entered', () => {
-  // the dark outside (the sheet's corner, the dark ground left of the house, above the V), the house's left wall (cell 43:66)
-  ;[[5, 5], [25, 100], [100, 20], [43, 66]].forEach(([x, y]) => assert.equal(walkable(x, y), false, `${x}:${y}`))
-  // the rooms are walled boxes with a door each (a match keeps to the corridors): the middle hall (106:81), the room under the
-  // wall at 75:63 (75:66), the room under the hall (100:100), the top left room (30:25) and a room of the right side (160:60)
-  ;[[106, 81], [75, 66], [100, 100], [30, 25], [160, 60]].forEach(([x, y]) => assert.equal(walkable(x, y), false, `room ${x}:${y}`))
-  // the corridor along the bottom of the house is floor
-  ;[[100, 123], [75, 125], [50, 122]].forEach(([x, y]) => assert.equal(walkable(x, y), true, `${x}:${y}`))
+test('the matches go into the rooms that have a door, and along the corridors all over the house', () => {
+  const places = {
+    'round table room': [235, 123], 'bare room above the garden': [350, 100], garden: [299, 190], 'garden path': [235, 242],
+    'drawing room': [490, 285], 'round rug room': [880, 390], 'red sitting room': [860, 465], pool: [783, 640],
+    'red bench room': [750, 740], 'stairs room': [920, 735], 'room under the sitting rooms': [920, 560],
+    'sand room': [300, 410], 'green room': [280, 580], hall: [560, 450], 'small middle room': [720, 450],
+    'lower hall': [560, 580], 'front corridor': [300, 700], 'upper left corridor': [195, 250], 'beside the stairs': [750, 320],
+  }
+  Object.entries(places).forEach(([name, [x, y]]) => assert.ok(walkableNear(x, y), `no floor in the ${name}`))
 })
 
-test('what stands in a corridor in the picture is walked round: the two cushions by the front stairs and two mushrooms', () => {
-  ;[[85, 126], [110, 126], [37, 129], [132, 111]].forEach(([x, y]) => assert.equal(walkable(x, y), false, `${x}:${y}`))
+test('rooms without a door from the corridors are never entered, nor are walls, furniture, water or the dark outside', () => {
+  const never = {
+    'screen room': [100, 150], bedroom: [900, 160], 'clock room': [800, 262], 'dark outside': [100, 400], 'above the V': [640, 100],
+    'left wall of the house': [177, 500], 'wall of the sand room': [300, 491], 'wall of the green room': [203, 580],
+    'pool water': [880, 655], fountain: [299, 238], 'orange flowers': [250, 200], 'coffee table': [930, 460],
+    'round table': [235, 80], 'red bench': [800, 718], 'front cushion': [424, 718],
+  }
+  Object.entries(never).forEach(([name, [x, y]]) => {
+    const [cx, cy] = cellOf(x, y)
+    assert.equal(walkable(cx, cy), false, `${name} (${x}, ${y}) is floor`)
+  })
 })
 
-test('the floor keeps away from the edge of the sheet and from the dark outside (the generator keeps a cell round every floor cell)', () => {
-  HOUSE_MAP_WALK_ROWS.forEach((row, y) => {
-    for (let x = 0; x < row.length; x += 1) {
-      if (row[x] !== '.') continue
-      assert.ok(x > 2 && y > 2 && x < row.length - 3 && y < HOUSE_MAP_WALK_ROWS.length - 3, `${x}:${y} is at the edge`)
-      // the dark ground left of the house (cells 15 to 43 across, 42 to 141 down) is never reached
-      assert.ok(!(x >= 15 && x <= 44 && y >= 42 && y <= 141), `${x}:${y} is on the dark ground`)
+test('no floor lies on a wall of the picture, except in its doors and the narrow ways', async () => {
+  const file = fileURLToPath(new URL('../scripts/house-plan-picture.png', import.meta.url))
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const led = (x, y) => [...DOORS, ...PATHS].some((line) => offLine(x, y, line) <= 6)
+  const inRoom = (x, y) => ROOMS.some(({ floor }) => {
+    const box = Array.isArray(floor[0]) ? [Math.min(...floor.map((p) => p[0])), Math.min(...floor.map((p) => p[1])), Math.max(...floor.map((p) => p[0])), Math.max(...floor.map((p) => p[1]))] : floor
+    return x >= box[0] && x < box[2] && y >= box[1] && y < box[3]
+  })
+  const wrong = []
+  HOUSE_MAP_WALK_ROWS.forEach((row, cy) => {
+    for (let cx = 0; cx < row.length; cx += 1) {
+      if (row[cx] !== '.') continue
+      // the middle of the cell, in the picture
+      const x = cx * 6 + 3 - 88
+      const y = cy * 6 + 3 - 50
+      const i = (y * info.width + x) * 4
+      const wall = Math.abs(data[i] - 238) <= 6 && Math.abs(data[i + 1] - 239) <= 6 && Math.abs(data[i + 2] - 188) <= 8
+      if (wall && !led(x, y) && !inRoom(x, y)) wrong.push(`${x},${y}`)
     }
   })
+  assert.deepEqual(wrong, [])
 })
 
-test('the matches start on the floor, in the open and spread over the house, and walk only on floor', () => {
+test('the matches start on the floor, spread over the house, and walk only on floor, far across it', () => {
   const navigation = createInteriorNavigation(HOUSE_MAP_WALK)
-  const open = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].every(([dx, dy]) => walkable(x + dx, y + dy))
-  HOUSE_MAP_WALK.spawnCells.forEach(({ x, y }) => {
-    assert.ok(walkable(x, y))
-    assert.ok(open(x, y), `${x}:${y} is not in the open`)
-  })
-  assert.equal(HOUSE_MAP_WALK.spawnCells.length, 6)
-  const spread = HOUSE_MAP_WALK.spawnCells.flatMap((a, i) => HOUSE_MAP_WALK.spawnCells.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))
-  assert.ok(Math.min(...spread) > 10, 'the starting places are spread')
-  let state = createWanderState(HOUSE_MAP_WALK.spawnCells[0], () => 0.37)
-  let draw = 0.11
-  for (let step = 0; step < 4000; step += 1) {
-    draw = (draw * 9301 + 49297) % 233280 / 233280
-    const random = () => draw
+  assert.equal(navigation.roam, 4)
+  assert.equal(HOUSE_MAP_WALK.spawnCells.length, 24)
+  HOUSE_MAP_WALK.spawnCells.forEach(({ x, y }) => assert.ok(walkable(x, y), `${x}:${y}`))
+  // the first six (the room's own matches) are far from one another
+  const six = HOUSE_MAP_WALK.spawnCells.slice(0, 6)
+  const gaps = six.flatMap((a, i) => six.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))
+  assert.ok(Math.min(...gaps) > 35, `the starting places are ${Math.min(...gaps).toFixed(0)} cells apart`)
+  let seed = 11
+  const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
+  let state = createWanderState(HOUSE_MAP_WALK.spawnCells[0], random)
+  const visited = { left: 200, right: 0, top: 150, bottom: 0 }
+  for (let step = 0; step < 60000; step += 1) {
     state = advanceWanderState(state, navigation, 0.05, random, HOUSE_MAP_WALK.walkSpeed)
     // a match is always on, or between, two floor cells next to each other
     const cells = [[Math.floor(state.x), Math.floor(state.y)], [Math.ceil(state.x), Math.ceil(state.y)]]
     cells.forEach(([x, y]) => assert.ok(walkable(x, y), `stepped on ${x}:${y}`))
+    visited.left = Math.min(visited.left, state.x)
+    visited.right = Math.max(visited.right, state.x)
+    visited.top = Math.min(visited.top, state.y)
+    visited.bottom = Math.max(visited.bottom, state.y)
   }
+  assert.ok(visited.right - visited.left > 100 && visited.bottom - visited.top > 70, JSON.stringify(visited))
 })
 
-test('a match walks as fast on the screen as on the earlier room', () => {
+test('a match walks as fast on the screen as on the earlier room, and stands on its feet', () => {
   const earlier = (2.2 * 3983) / 64 // screen pixels a second on the earlier room
   const now = HOUSE_MAP_WALK.walkSpeed * (4800 / 200)
   assert.ok(Math.abs(now - earlier) < 0.01)
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+  assert.match(css, /\.character-world \.wandering-character-entity,[^{]*\{\s*transform: translate3d\(-50%, -96%, 0\) !important/)
 })
