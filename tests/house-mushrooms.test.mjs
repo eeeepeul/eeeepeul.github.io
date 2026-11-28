@@ -49,7 +49,7 @@ test('the room lays the heads over the picture, nodding in held poses and not in
   assert.ok(new Set(html.match(/animation-delay:-[\d.]+s/g)).size > 4)
   assert.match(css, /\.house-mushroom-head\s*\{[^}]*animation:\s*house-mushroom-nod 1\.6s steps\(1, end\) infinite/)
   assert.match(css, /@keyframes house-mushroom-nod\s*\{[\s\S]*?25%\s*\{\s*transform: translateX\(calc\(var\(--nod\) \* -1\)\)/)
-  assert.match(css, /prefers-reduced-motion: reduce[^{]*\{\s*\.house-mushroom-head\s*\{\s*animation: none !important/)
+  assert.match(css, /prefers-reduced-motion: reduce[^{]*\{\s*\.house-mushroom-head,[^{]*\{\s*animation: none !important/)
 })
 
 test('where a head was taken off, the floor is laid in: no black hole', async () => {

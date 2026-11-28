@@ -6,6 +6,7 @@ import {
   HOUSE_INTERIOR_LAYER_ORDER,
   HOUSE_INTERIOR_MAP,
 } from '../../lib/house-interior-map.mjs'
+import { HOUSE_FOUNTAIN } from '../../lib/house-fountain-frames.mjs'
 import { HOUSE_MUSHROOM_HEADS, HOUSE_SHEET } from '../../lib/house-mushroom-heads.mjs'
 import {
   HOUSE_INTERIOR_PIXEL_HEIGHT,
@@ -487,6 +488,19 @@ export function HouseInteriorTilemap({ map = HOUSE_INTERIOR_MAP }) {
       decoding: 'async',
       draggable: false,
       'aria-hidden': 'true',
+    }),
+    // The water of the garden's fountain: its poses side by side in one picture, shown one after another in jumps.
+    createElement('div', {
+      className: 'house-fountain',
+      'aria-hidden': 'true',
+      style: {
+        left: `${(HOUSE_FOUNTAIN.x / HOUSE_SHEET.width) * 100}%`,
+        top: `${(HOUSE_FOUNTAIN.y / HOUSE_SHEET.height) * 100}%`,
+        width: `${(HOUSE_FOUNTAIN.width / HOUSE_SHEET.width) * 100}%`,
+        height: `${(HOUSE_FOUNTAIN.height / HOUSE_SHEET.height) * 100}%`,
+        backgroundImage: `url(${HOUSE_FOUNTAIN.src})`,
+        backgroundSize: `${HOUSE_FOUNTAIN.frames * 100}% 100%`,
+      },
     }),
     // The mushrooms' heads, laid over their stems in the picture, each nodding from side to side by one of the
     // picture's pixels in jumps, as in stop motion; no two in step.
