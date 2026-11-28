@@ -1,0 +1,66 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import sharp from 'sharp'
+
+import { HouseInteriorTilemap } from '../components/site/HouseInteriorTilemap.mjs'
+import { HOUSE_MUSHROOM_HEADS, HOUSE_SHEET } from '../lib/house-mushroom-heads.mjs'
+import { MUSHROOM_HEADS } from '../scripts/house-mushrooms.mjs'
+
+const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+
+test('every mushroom of the picture has its head as a picture of its own, inside the sheet', async () => {
+  assert.equal(HOUSE_MUSHROOM_HEADS.length, MUSHROOM_HEADS.length)
+  for (const head of HOUSE_MUSHROOM_HEADS) {
+    assert.ok(head.x >= 0 && head.y >= 0 && head.x + head.width <= HOUSE_SHEET.width && head.y + head.height <= HOUSE_SHEET.height, head.name)
+    const { data, info } = await sharp(Buffer.from(head.src.split(',')[1], 'base64')).raw().toBuffer({ resolveWithObject: true })
+    assert.deepEqual([info.width, info.height, info.channels], [head.width, head.height, 4], head.name)
+    const solid = data.filter((value, index) => index % 4 === 3 && value === 255).length
+    assert.ok(solid > 8 && solid < head.width * head.height, `${head.name} has ${solid} pixels`)
+  }
+})
+
+test('the heads are taken off the picture the page shows', async () => {
+  const file = fileURLToPath(new URL('../public/media/house-map-room.png', import.meta.url))
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true })
+  for (const head of HOUSE_MUSHROOM_HEADS) {
+    const own = await sharp(Buffer.from(head.src.split(',')[1], 'base64')).raw().toBuffer()
+    let same = 0
+    let solid = 0
+    for (let y = 0; y < head.height; y += 1) {
+      for (let x = 0; x < head.width; x += 1) {
+        const k = (y * head.width + x) * 4
+        if (own[k + 3] !== 255) continue
+        const i = ((head.y + y) * info.width + head.x + x) * info.channels
+        solid += 1
+        if ([0, 1, 2].every((c) => Math.abs(own[k + c] - data[i + c]) < 3)) same += 1
+      }
+    }
+    assert.ok(same / solid < 0.35, `${head.name} is still in the picture (${same} of ${solid})`)
+  }
+})
+
+test('the room lays the heads over the picture, nodding in held poses and not in step', () => {
+  const html = renderToStaticMarkup(createElement(HouseInteriorTilemap))
+  assert.equal((html.match(/class="house-mushroom-head"/g) || []).length, HOUSE_MUSHROOM_HEADS.length)
+  assert.ok(new Set(html.match(/animation-delay:-[\d.]+s/g)).size > 4)
+  assert.match(css, /\.house-mushroom-head\s*\{[^}]*animation:\s*house-mushroom-nod 1\.6s steps\(1, end\) infinite/)
+  assert.match(css, /@keyframes house-mushroom-nod\s*\{[\s\S]*?25%\s*\{\s*transform: translateX\(calc\(var\(--nod\) \* -1\)\)/)
+  assert.match(css, /prefers-reduced-motion: reduce[^{]*\{\s*\.house-mushroom-head\s*\{\s*animation: none !important/)
+})
+
+test('where a head was taken off, the floor is laid in: no black hole', async () => {
+  const file = fileURLToPath(new URL('../public/media/house-map-room.png', import.meta.url))
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true })
+  for (const head of HOUSE_MUSHROOM_HEADS) {
+    for (let y = 0; y < head.height; y += 1) {
+      for (let x = 0; x < head.width; x += 1) {
+        const i = ((head.y + y) * info.width + head.x + x) * info.channels
+        assert.ok(data[i] + data[i + 1] + data[i + 2] > 10, `${head.name} has a black pixel at ${x}:${y}`)
+      }
+    }
+  }
+})
