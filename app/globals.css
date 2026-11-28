@@ -5139,9 +5139,10 @@ button:focus-visible,
 }
 
 
-/* the mushrooms' heads keep still for those who ask for less motion */
+/* the mushrooms' heads and the fountain's water keep still for those who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
-  .house-mushroom-head {
+  .house-mushroom-head,
+  .house-fountain {
     animation: none !important;
   }
 }
@@ -6240,6 +6241,26 @@ html[data-force-landscape] .stage {
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
+}
+
+/* the moving water of the garden's fountain (HouseInteriorTilemap): four poses side by side, shown in turn in jumps */
+.house-fountain {
+  position: absolute;
+  z-index: 6;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: house-fountain-flow 0.64s steps(4, jump-none) infinite;
+}
+
+@keyframes house-fountain-flow {
+  from {
+    background-position: 0% 0;
+  }
+
+  to {
+    background-position: 100% 0;
+  }
 }
 
 /* the heads of the mushrooms in the picture (HouseInteriorTilemap): over their stems, nodding a picture pixel to the
