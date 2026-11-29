@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://eeeepeul.github.io'),
   // the words on the browser's tab: the same on every page
   title: 'MIBALHWA HOUSE',
-  description: '영상과 킥, 손끝이 함께 만드는 개인용 픽셀 CCTV 경험',
 }
 
 export const viewport: Viewport = {
