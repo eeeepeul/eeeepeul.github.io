@@ -4031,7 +4031,7 @@ body[data-map-info="open"] .figma-deep-zoom-legend {
   border: max(1px, calc(1 * var(--u))) solid #e4e4e2;
   box-shadow: none;
   color: #e4e4e4;
-  font-size: calc(16.9 * var(--u));
+  font-size: calc(14.9 * var(--u));
   letter-spacing: -0.065em;
   -webkit-font-smoothing: antialiased;
 }

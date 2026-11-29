@@ -2,14 +2,15 @@
 
 import { createElement, useEffect, useState } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
+import { useInfoInvite } from './useInfoInvite.mjs'
 
 // Box 3 of the second pages: the tool bar of the map, as in the supplied picture: a dark head with its fold box, the
 // mooeemee mark, and the three keys (the camera, the music and the info key), with the back key under them. It is drawn
 // 73 x 363 (the supplied bar, 296 high, and one more place for the back key) and made to fit its box (see .stage-tools in
 // globals.css). The camera key puts up the frame for a proof shot of the room (StagePhoto) and the music key opens the CD Player window;
 // each shows pressed while its window is open. The info key lays the guide's notes over the page (StageGuide) and shows
-// pressed while they lie there; the fold box only stands there for now. The back key, made as the others, goes back to
-// the main page.
+// pressed while they lie there, and blinks until it has been pressed once (useInfoInvite); the fold box only stands
+// there for now. The back key, made as the others, goes back to the main page.
 function Icon({ children }) {
   return createElement(
     'svg',
@@ -73,6 +74,7 @@ export function StageToolBar({ backHref = '/', backLabel = '뒤로가기' }) {
     window.addEventListener('stage:guide-state', onState)
     return () => window.removeEventListener('stage:guide-state', onState)
   }, [])
+  const [inviting, infoPressed] = useInfoInvite('second')
 
   return createElement(
     'nav',
@@ -117,11 +119,14 @@ export function StageToolBar({ backHref = '/', backLabel = '뒤로가기' }) {
       'button',
       {
         type: 'button',
-        className: `stage-tools__tool stage-tools__tool--three${guideOpen ? ' is-pressed' : ''}`,
+        className: `stage-tools__tool stage-tools__tool--three${guideOpen ? ' is-pressed' : ''}${inviting ? ' is-inviting' : ''}`,
         'aria-label': '정보와 범례',
         title: '정보와 범례',
         'aria-pressed': guideOpen,
-        onClick: () => window.dispatchEvent(new CustomEvent('stage:guide', { detail: { toggle: true } })),
+        onClick: () => {
+          infoPressed()
+          window.dispatchEvent(new CustomEvent('stage:guide', { detail: { toggle: true } }))
+        },
       },
       createElement(Icon, null, INFO)
     ),

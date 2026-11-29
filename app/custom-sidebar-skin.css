@@ -327,7 +327,7 @@
   --shade: #6f7165;
   width: 410px;
   height: 100%;
-  padding: 3px;
+  padding: 1px 3px 3px; /* 1px above: the top bar's light edge is level with the pale face of the room's ruler */
   gap: 3px;
   color: var(--ink);
   background: var(--ground);
@@ -341,8 +341,8 @@
 
 /* the black bar along the top, with nothing on it */
 .second-stage .pixel-custom-sidebar .pixel-sidebar-logo {
-  flex: 0 0 40px;
-  height: 40px;
+  flex: 0 0 42px;
+  height: 42px;
   padding: 0;
   background: var(--strip);
   border: 1px solid var(--line);
