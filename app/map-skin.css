@@ -4015,3 +4015,89 @@ body[data-map-info="open"] .figma-deep-zoom-legend {
 .stage .welcome__enter:focus-visible {
   background: #4a4a47;
 }
+
+/* ---- the guide's notes as supplied (picture of the 2000 x 1126 plan): grey frames with a pale line on the dimmed
+   stage, a white tab at one top corner, Pretendard set close (16.9 with -0.065em fits the supplied lines), twenty to a
+   line. It lies above the stage's grey sheets, so its greys show as written. */
+.stage .guide {
+  z-index: 700;
+  background: rgba(0, 0, 0, 0.74);
+}
+
+.stage .guide__note {
+  box-sizing: border-box;
+  padding: 0 calc(7.5 * var(--u)) 0 calc(6.5 * var(--u));
+  background: #494949;
+  border: max(1px, calc(1 * var(--u))) solid #e4e4e2;
+  box-shadow: none;
+  color: #e4e4e4;
+  font-size: calc(16.9 * var(--u));
+  letter-spacing: -0.065em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage .guide__note,
+.stage .guide__line,
+.stage .guide__text {
+  font-family: 'Pretendard', 'Helvetica Neue', Helvetica, Arial, 'Apple SD Gothic Neo', sans-serif;
+}
+
+.stage .guide__tab {
+  top: calc(-1 * var(--u));
+  width: calc(16 * var(--u));
+  height: calc(25 * var(--u));
+  background: #f6f6f6;
+}
+
+.stage .guide__tab--left {
+  left: calc(-17 * var(--u));
+}
+
+.stage .guide__tab--right {
+  right: calc(-17 * var(--u));
+  left: auto;
+}
+
+.stage .guide__line {
+  gap: calc(9 * var(--u));
+  height: calc(32 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+
+.stage .guide__dots {
+  height: calc(10 * var(--u));
+  background-image: radial-gradient(circle, #e4e4e4 0, #e4e4e4 calc(1.1 * var(--u)), transparent calc(1.35 * var(--u)));
+  background-size: calc(6.7 * var(--u)) 100%;
+}
+
+.stage .guide__text {
+  margin: calc(4 * var(--u)) 0 0;
+  line-height: calc(20 * var(--u));
+  white-space: pre;
+}
+
+/* the policy links at the upper left, in line with the notes under them and in their greys */
+.stage .guide__legal {
+  top: calc(42 * var(--u));
+  right: auto;
+  bottom: auto;
+  left: calc(43 * var(--u));
+}
+
+.stage .guide__legal a {
+  color: #e4e4e4;
+  background: #494949;
+  border-color: #e4e4e2;
+  box-shadow: none;
+}
+
+.stage .guide__legal a:hover,
+.stage .guide__legal a:focus-visible {
+  background: #5c5c5c;
+  outline-color: #e4e4e2;
+}
+
+.stage .guide__legal a:active {
+  background: #3a3a3a;
+}
+
