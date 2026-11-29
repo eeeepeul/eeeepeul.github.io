@@ -40,7 +40,8 @@ const GARDEN_WALLS = [
 // 1 for every pixel of the picture that keeps its own colour. `rgba` is the picture with its shadows evened out.
 export function ownColourMask(rgba, width, height) {
   const keep = new Uint8Array(width * height)
-  const standing = [...MUSHROOMS, ...MUSHROOM_HEADS.map(([, left, top, right, bottom, floor]) => [left, top, right, bottom, floor])]
+  // (the heads cut by an outline of their own stand within the boxes above, and their boxes take in walls)
+  const standing = [...MUSHROOMS, ...MUSHROOM_HEADS.filter((head) => !head[6]).map(([, left, top, right, bottom, floor]) => [left, top, right, bottom, floor])]
   for (const [left, top, right, bottom, floor] of standing) {
     const { mask } = standingIn(rgba, width, [left, top, right, bottom], floor)
     for (let y = top; y < bottom; y += 1) {

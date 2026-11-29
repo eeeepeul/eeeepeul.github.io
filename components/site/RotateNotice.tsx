@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { startForcedLandscape } from '../../lib/force-landscape.mjs'
 
@@ -10,6 +11,8 @@ const NOTICE_MS = 3000
 
 export function RotateNotice() {
   const [showNotice, setShowNotice] = useState(false)
+  // (asked again on each page gone to without loading anew)
+  const page = usePathname()
 
   useEffect(() => {
     if (!document.querySelector('.stage-shell')) return undefined
@@ -40,7 +43,7 @@ export function RotateNotice() {
       query.removeEventListener('change', update)
       reset()
     }
-  }, [])
+  }, [page])
 
   if (!showNotice) return null
   return (

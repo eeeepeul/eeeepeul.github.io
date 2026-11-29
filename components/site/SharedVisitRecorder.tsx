@@ -1,15 +1,19 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { recordSharedPageVisit } from '../../lib/shared-visits.mjs'
 import { getSharedVisitStore } from '../../lib/supabase-browser.mjs'
 
-let pageLoadRecorded = false
+// the page last counted: a page is counted when it is loaded, and when it is gone to without loading anew
+let recordedPath = ''
 
 export function SharedVisitRecorder() {
+  const page = usePathname()
+
   useEffect(() => {
-    if (pageLoadRecorded) return
-    pageLoadRecorded = true
+    if (recordedPath === page) return
+    recordedPath = page
 
     void recordSharedPageVisit({
       store: getSharedVisitStore(),
@@ -21,7 +25,7 @@ export function SharedVisitRecorder() {
     }).catch(() => {
       // Shared activity can reconnect without blocking the visual experience.
     })
-  }, [])
+  }, [page])
 
   return null
 }
