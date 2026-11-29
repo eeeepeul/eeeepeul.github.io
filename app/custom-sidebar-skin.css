@@ -307,19 +307,20 @@
   box-shadow: inset 0 0 0 2px var(--red);
 }
 
-/* ---- the panel of the second pages as a close-set grid (supplied picture): an olive ground, black one-pixel lines round
-   every group and every choice, small dark title strips with pale lettering, the choices side by side. Drawn at the
-   stage's own size (no longer drawn small and enlarged), so its lettering is the size of the home page's (11.6). */
+/* ---- the panel of the second pages as a close-set grid (supplied picture), in the home page's colours: its dark ground,
+   one-pixel black lines round every group and every choice, the brown title strips with cream lettering of the visitor
+   record's head, the pale ground of its bars behind the choices. Drawn at the stage's own size (no longer drawn small and
+   enlarged), so its lettering is the size of the home page's (11.6). */
 .second-stage .pixel-custom-sidebar {
   --k: 1;
-  --ground: #787446;
-  --box: #78723c;
-  --light: #8d8858;
-  --strip: #494628;
-  --line: #080801;
-  --pale: #e6e0b0;
-  --accent: #c23a22;
-  --ink: #191603;
+  --ground: #1b1b1a;
+  --box: #c4bfae;
+  --light: #e3e3d8;
+  --strip: #5e4a42;
+  --line: #151412;
+  --pale: #eae2c4;
+  --accent: #967666;
+  --ink: #2b211d;
   width: 410px;
   height: 100%;
   padding: 3px;
@@ -330,8 +331,8 @@
 }
 
 .second-stage .color-panel:has(.pixel-custom-sidebar) {
-  background: #787446;
-  box-shadow: inset 0 0 0 1px #080801;
+  background: #1b1b1a;
+  box-shadow: inset 0 0 0 1px #151412;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-logo {
@@ -339,6 +340,7 @@
   height: 40px;
   align-items: center;
   padding: 0 3px;
+  background: #d4cdbf;
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 var(--light);
 }
@@ -356,7 +358,7 @@
   padding: 3px;
   gap: 3px;
   grid-template-rows: 26px minmax(0, 1fr);
-  background: var(--ground);
+  background: #d4cdbf;
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 var(--light);
 }
@@ -376,7 +378,7 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question input::placeholder {
-  color: #6a6740;
+  color: #967666;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question i {
@@ -389,7 +391,7 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-preview-frame {
-  background: var(--light);
+  background: #151412;
   border: 1px solid var(--line);
   box-shadow: none;
 }
@@ -420,6 +422,7 @@
 .second-stage .pixel-custom-sidebar .pixel-custom-row {
   gap: 2px;
   padding: 2px;
+  background: #d4cdbf;
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 var(--light);
 }
@@ -430,7 +433,7 @@
   color: var(--pale);
   background: var(--strip);
   border: 1px solid var(--line);
-  box-shadow: none;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font-size: 11.6px;
 }
 
@@ -448,7 +451,7 @@
 
 .second-stage .pixel-custom-sidebar .pixel-custom-swatch.is-selected {
   border-color: var(--line);
-  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px var(--pale);
+  box-shadow: inset 0 0 0 3px var(--strip), inset 0 0 0 4px var(--pale);
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input {
@@ -456,19 +459,19 @@
   height: 30px;
   margin-top: 0;
   color: var(--pale);
-  background: var(--accent);
+  background: var(--strip);
   border: 1px solid var(--line);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font-size: 11.6px;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):hover,
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):focus-visible {
   color: #fff;
-  background: #d9482e;
+  background: var(--accent);
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input:disabled {
-  color: #a59f68;
+  color: #967666;
   background: var(--strip);
 }
