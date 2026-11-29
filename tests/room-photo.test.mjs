@@ -91,10 +91,3 @@ test('the words are saved only by the finishing key: left unsaved they are gone'
   // pressing the key does not take the cursor from the field first
   assert.match(box, /type: 'submit',\s+onMouseDown: \(event\) => event\.preventDefault\(\)/)
 })
-
-test('pressing the finishing key is seen: it says the words are saved', async () => {
-  const { readFileSync } = await import('node:fs')
-  const source = readFileSync(new URL('../components/site/CustomSidebarContent.mjs', import.meta.url), 'utf8')
-  assert.match(source, /setDone\(taken && Boolean/)
-  assert.match(source, /done \? '저장됨' : '완료'/)
-})

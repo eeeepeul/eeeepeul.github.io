@@ -236,13 +236,6 @@ function ThoughtBox({ askRef }) {
   const [filled, setFilled] = useState(false)
   // whether a match was to be put in with nothing written
   const [missing, setMissing] = useState(false)
-  // just after words are saved the finishing key says so for a moment, so the press is seen to have done something
-  const [done, setDone] = useState(false)
-  useEffect(() => {
-    if (!done) return undefined
-    const timer = window.setTimeout(() => setDone(false), 1400)
-    return () => window.clearTimeout(timer)
-  }, [done])
 
   // whether the finishing key is held down (kept by hand: the press below does not let the browser mark it)
   const [pressed, setPressed] = useState(false)
@@ -291,7 +284,6 @@ function ThoughtBox({ askRef }) {
     }
     changed.current = false
     setRefused(!taken)
-    setDone(taken && Boolean(fieldRef.current?.value.trim()))
   }
 
   return createElement(
@@ -320,7 +312,6 @@ function ThoughtBox({ askRef }) {
         setFilled(Boolean(event.target.value.trim()))
         setRefused(false)
         setMissing(false)
-        setDone(false)
       },
       autoComplete: 'off',
       maxLength: THOUGHT_LENGTH,
@@ -337,7 +328,7 @@ function ThoughtBox({ askRef }) {
         onPointerLeave: () => setPressed(false),
         onPointerCancel: () => setPressed(false),
       },
-      createElement('i', null, done ? '저장됨' : '완료')
+      createElement('i', null, '완료')
     )
   )
 }
