@@ -544,6 +544,9 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  /* the capitals in the very middle of the key: the face sets them a little high, and the spacing after the last letter
+     pushes them to the left */
+  padding: 3px 0 0 0.18em;
 }
 
 /* the words a little larger; the finishing key is dim until the field has letters, then in the live INPUT key's brown */
