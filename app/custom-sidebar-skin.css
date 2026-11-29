@@ -514,3 +514,19 @@
   max-height: 40px;
 }
 
+
+/* a row of four is of rectangles, as high as the squares of the rows of five */
+.second-stage .pixel-custom-sidebar .pixel-custom-row[data-item-count='4'] .pixel-custom-swatch {
+  height: 77px;
+  aspect-ratio: auto;
+}
+
+/* the INPUT key, large and in capitals */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input {
+  flex: 0 0 56px;
+  height: 56px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
