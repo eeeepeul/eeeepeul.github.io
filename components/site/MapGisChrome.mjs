@@ -3,6 +3,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
 import { MapZoomSlider } from './MapZoomSlider.mjs'
+import { useInfoInvite } from './useInfoInvite.mjs'
 
 function Icon({ children, label }) {
   return createElement(
@@ -105,7 +106,9 @@ export function MapGisChrome({ homeHref = '/' }) {
   }
 
   // The info button opens the guide that lies over the whole stage (StageGuide). It only asks for
-  // it; the guide says back whether it is open, so the button can show that it is pressed.
+  // it; the guide says back whether it is open, so the button can show that it is pressed. It blinks
+  // until it has been pressed once (useInfoInvite).
+  const [inviting, infoPressed] = useInfoInvite('home')
   useEffect(() => {
     const onState = (event) => setInfoOpen(Boolean(event.detail?.open))
     window.addEventListener('stage:guide-state', onState)
@@ -171,7 +174,11 @@ export function MapGisChrome({ homeHref = '/' }) {
               label: '정보와 범례',
               icon: 'info',
               pressed: infoOpen,
-              onClick: () => window.dispatchEvent(new CustomEvent('stage:guide', { detail: { toggle: true } })),
+              extraClass: inviting ? 'is-inviting' : '',
+              onClick: () => {
+                infoPressed()
+                window.dispatchEvent(new CustomEvent('stage:guide', { detail: { toggle: true } }))
+              },
             }),
           )
     ),

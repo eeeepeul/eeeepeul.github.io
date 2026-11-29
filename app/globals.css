@@ -5696,7 +5696,8 @@ html[data-force-landscape] .experience-shell.second-stage {
   width: 344px;
   height: 636px;
   box-sizing: border-box;
-  padding: 14px 14px 0;
+  /* 4px here is 2 on the stage: the head starts level with the pale face of the room's ruler */
+  padding: 4px 14px 0;
   color: var(--ink);
   background: var(--face);
   font-family: Tahoma, 'MS Sans Serif', 'Helvetica Neue', Arial, sans-serif;
@@ -5830,7 +5831,7 @@ html[data-force-landscape] .experience-shell.second-stage {
   position: absolute;
   z-index: 5;
   left: 20px; /* under the month box (14 of the surround and 6 of the head), and as wide as it */
-  top: 72px;
+  top: 62px;
   width: 154px;
   box-sizing: border-box;
   margin: 0;
@@ -5866,7 +5867,7 @@ html[data-force-landscape] .experience-shell.second-stage {
 .stage-calendar__days {
   position: absolute;
   left: 14px;
-  top: 82px;
+  top: 72px;
   right: 14px;
   bottom: 14px;
   display: grid;
@@ -6004,7 +6005,8 @@ html[data-force-landscape] .experience-shell.second-stage {
 }
 
 .stage-tools__tool--one,
-.stage-tools__tool--two {
+.stage-tools__tool--two,
+.stage-tools__tool--three {
   cursor: pointer;
 }
 

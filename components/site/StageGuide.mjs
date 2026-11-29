@@ -116,6 +116,16 @@ export const SECOND_GUIDE_NOTES = [
   },
 ]
 
+// The supplied frames were measured for letters 16.9 high. They are set 2 smaller (.guide__note in map-skin.css), so a
+// frame is narrowed to suit them (its 15 of padding as it was), holding the side its tab is on.
+const FRAME_PADDING = 15
+const LETTERS = 14.9 / 16.9
+
+export function fittedBox([left, top, width, height], tab = 'left') {
+  const fitted = Math.round(FRAME_PADDING + (width - FRAME_PADDING) * LETTERS)
+  return [tab.startsWith('right') ? left + width - fitted : left, top, fitted, height]
+}
+
 // the links at the foot of the guide; spacing is measured on the letters as drawn in the face of the
 // guide (Nanum Gothic Coding): the gap after each letter is brought to 0.233em
 const LEGAL_LINKS = [
@@ -152,7 +162,8 @@ export function StageGuide({ notes = GUIDE_NOTES, legal = true } = {}) {
   return h(
     'div',
     { className: 'guide', role: 'dialog', 'aria-label': '칸별 설명', onClick: () => setOpen(false) },
-    notes.map(({ box: [left, top, width, height], tab = 'left', name, lines }, index) => {
+    notes.map(({ box, tab = 'left', name, lines }, index) => {
+      const [left, top, width, height] = fittedBox(box, tab)
       const section = `section${String(index + 1).padStart(2, '0')}`
       return h(
         'div',

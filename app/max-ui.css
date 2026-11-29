@@ -229,3 +229,37 @@
 .stage-cell--visitors {
   overflow: visible;
 }
+
+/* ---- the info keys ask a first visitor to press them ----------------------------------------------
+   Until pressed once (useInfoInvite) the key blinks, a little under once a second: its face turns black and its figure
+   takes the colour the face had. Nothing else of it moves or grows. */
+.stage-cell--map .map-gis-tool.is-inviting {
+  --invite-ink: #fff; /* the map's black and white (#stage-bw) gives this the pale of the keys */
+}
+
+.stage-tools__tool.is-inviting {
+  --invite-ink: #d4d5c3; /* the key's own face */
+}
+
+.stage-cell--map .map-gis-tool.is-inviting,
+.stage-tools__tool.is-inviting {
+  animation: info-invite-face 1.2s steps(1, end) infinite;
+}
+
+/* (only the changed half is given: with a step at each keyframe the key keeps its own face for the first half) */
+@keyframes info-invite-face {
+  50% {
+    background-color: #111;
+    color: var(--invite-ink);
+  }
+}
+
+/* for those who ask for less motion: the key stays changed, without blinking */
+@media (prefers-reduced-motion: reduce) {
+  .stage-cell--map .map-gis-tool.is-inviting,
+  .stage-tools__tool.is-inviting {
+    animation: none;
+    color: var(--invite-ink);
+    background: #111;
+  }
+}
