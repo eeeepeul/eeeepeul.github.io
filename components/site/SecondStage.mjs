@@ -31,14 +31,26 @@ export const SECOND_STAGE_BOXES = [
   ['status-bar', 178, 1100, 1412, 25, '7'],
 ]
 
+// how large the stage is shown in a window (`turned`: the page lies a quarter turn round in it)
+export function getStageScale({ innerWidth, innerHeight }, turned = false) {
+  const [width, height] = turned ? [innerHeight, innerWidth] : [innerWidth, innerHeight]
+  return Math.min(width / SECOND_STAGE.width, height / SECOND_STAGE.height)
+}
+
 export function SecondStage({ children, houseHref }) {
   const [scale, setScale] = useState(null)
 
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / SECOND_STAGE.width, window.innerHeight / SECOND_STAGE.height))
+    // (on a phone held upright the page is shown turned a quarter turn, so its width runs down the screen)
+    const fit = () => setScale(getStageScale(window, document.documentElement.hasAttribute('data-force-landscape')))
     fit()
     window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
+    const turning = new MutationObserver(fit)
+    turning.observe(document.documentElement, { attributes: true, attributeFilter: ['data-force-landscape'] })
+    return () => {
+      window.removeEventListener('resize', fit)
+      turning.disconnect()
+    }
   }, [])
 
   return createElement(

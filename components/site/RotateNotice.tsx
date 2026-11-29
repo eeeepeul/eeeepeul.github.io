@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { startForcedLandscape } from '../../lib/force-landscape.mjs'
+import { TURNED_STAGES, startForcedLandscape } from '../../lib/force-landscape.mjs'
 
 // A phone held upright: ask for it to be turned for three seconds, then show the stage itself turned a
 // quarter turn so that it fills the screen. Turning the phone back to landscape ends it.
@@ -15,7 +15,7 @@ export function RotateNotice() {
   const page = usePathname()
 
   useEffect(() => {
-    if (!document.querySelector('.stage-shell')) return undefined
+    if (!document.querySelector(TURNED_STAGES)) return undefined
     const query = window.matchMedia(UPRIGHT_PHONE)
     let timer: ReturnType<typeof setTimeout> | undefined
     let stopTurn: (() => void) | undefined

@@ -5504,6 +5504,18 @@ html[data-force-landscape] .stage {
   width: min(100dvh, calc(100vw * 2000 / 1126));
 }
 
+/* the second pages turn the same way (their stage is fitted to the turned window by SecondStage) */
+html[data-force-landscape] .experience-shell.second-stage {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: 0 0;
+  transform: translateX(100vw) rotate(90deg);
+}
+
 /* ---- the second pages on a stage of fixed proportion (2000 x 1125, 16:9, as the supplied layout) ---- */
 /* On every screen, wide or narrow, the room, the page links, the house button, the drawing pad and the right panel
    stand in their places on the stage, which is fitted to the window by --stage-scale (see SecondStage) and always keeps
