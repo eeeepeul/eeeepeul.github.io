@@ -6571,7 +6571,7 @@ html[data-force-landscape] .stage {
   rotate: 2.5deg;
 }
 
-/* ---- box 6: the house of dots (StageModel), turning on black as the home page's globe of dots ---- */
+/* ---- box 6: the house of squares on its grid (StageModel), as the home page's plot of points ---- */
 .second-stage__box--small-map {
   display: block;
   overflow: hidden;
@@ -7996,4 +7996,69 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
 
 .drawing-pad__hthumb:active {
   border-color: #646653 #e8e8da #e8e8da #646653;
+}
+
+/* ---- the drawing pad of the second pages in the right panel's colours: a pale sage group (#d3d5c2) set in the dark ground
+   with one-pixel black lines, the board and the colour's box in the field's lighter shade (#eceddf), the small keys raised,
+   and input and save black with pale lettering. Only colours and edges: the pad keeps its size. */
+.second-stage .drawing-pad {
+  background: #d3d5c2;
+  border-color: #151412;
+  box-shadow: inset 0 0 0 3px #1b1b1a, inset 4px 4px 0 #eceddf;
+}
+
+.second-stage .drawing-pad__canvas {
+  background: #eceddf;
+  border-color: #151412;
+}
+
+.second-stage .drawing-pad__colour {
+  background: #eceddf;
+  box-shadow: inset 0 0 0 1px #151412;
+}
+
+.second-stage .drawing-pad__hex {
+  color: #1b1b1a;
+}
+
+.second-stage .drawing-pad__arrow,
+.second-stage .drawing-pad__size,
+.second-stage .drawing-pad__clear,
+.second-stage .drawing-pad__expand {
+  color: #1b1b1a;
+  background-color: #c0c2ae;
+  box-shadow: inset 1px 1px 0 #eceddf, inset -1px -1px 0 #949684, 0 0 0 1px #151412;
+}
+
+.second-stage .drawing-pad__clear,
+.second-stage .drawing-pad__expand {
+  border-color: #151412;
+}
+
+.second-stage .drawing-pad__arrow:active:not(:disabled),
+.second-stage .drawing-pad__size:active:not(:disabled),
+.second-stage .drawing-pad__clear:active {
+  background-color: #a9ab98;
+  box-shadow: inset 2px 2px 0 #6f7165, 0 0 0 1px #151412;
+}
+
+.second-stage .drawing-pad__sep {
+  background: #151412;
+}
+
+.second-stage .drawing-pad__input {
+  color: #d3d5c2;
+  background: #1b1b1a;
+  border-color: #151412;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.second-stage .drawing-pad__input:active {
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px -1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.second-stage .drawing-pad__input.is-sent {
+  color: #fff;
+  background: #4aa3b4;
+  border-color: #4aa3b4;
 }

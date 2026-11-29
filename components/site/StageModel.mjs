@@ -2,14 +2,27 @@
 
 import { createElement, useEffect, useRef } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
-import { HOUSE_DOT_HEIGHT, HOUSE_DOTS, HOUSE_DUST, dustPoints, houseDotKind, steadyRandom, thinPoints } from '../../lib/house-dots.mjs'
+import {
+  HOUSE_DOT_HEIGHT,
+  HOUSE_DOTS,
+  HOUSE_DUST,
+  HOUSE_FLECKS,
+  HOUSE_GROUND,
+  HOUSE_RAGGED,
+  dustPoints,
+  groundLines,
+  houseDotKind,
+  raggedPoints,
+  steadyRandom,
+  thinPoints,
+} from '../../lib/house-dots.mjs'
 
 // Box 6 of the second pages: the supplied model of the house made of particles (media/red-particle-house.glb), drawn as
-// grey and white dots on black (lib/house-dots.mjs), turning slowly about its upright axis, a full turn in TURN_SECONDS.
-// The volume inside the house is drawn in the ground's black, so the dots on the far side are hidden behind it. The model
-// is loaded once the page is up, so it does not hold up the first screen.
+// squares of grey and white over a ground of grid lines (lib/house-dots.mjs), turning with its ground about the upright
+// axis, a full turn in TURN_SECONDS. The volume inside the house is drawn in black, so the squares on the far side are
+// hidden behind it. The model is loaded once the page is up, so it does not hold up the first screen.
 const TURN_SECONDS = 24
-const LOOK_DOWN = 0.32 // radians the view is raised above level
+const LOOK_DOWN = 0.5 // radians the view is raised above level
 const FRAME_MS = 33
 
 export function StageModel({ src = 'media/red-particle-house.glb' }) {
@@ -54,11 +67,12 @@ export function StageModel({ src = 'media/red-particle-house.glb' }) {
         }
         const positions = node.geometry.attributes.position
         const point = new THREE.Vector3()
-        const kind = houseDotKind(node.name || node.parent?.name || '')
-        const list = (collected[kind] ??= [])
+        const name = node.name || node.parent?.name || ''
         for (let index = 0; index < positions.count; index += 1) {
-          point.fromBufferAttribute(positions, index).applyMatrix4(node.matrixWorld)
-          list.push(point.x, point.y, point.z)
+          point.fromBufferAttribute(positions, index)
+          const kind = houseDotKind(name, point.x, point.y)
+          point.applyMatrix4(node.matrixWorld)
+          ;(collected[kind] ??= []).push(point.x, point.y, point.z)
         }
       })
       const random = steadyRandom(3)
@@ -82,12 +96,27 @@ export function StageModel({ src = 'media/red-particle-house.glb' }) {
         model.add(new THREE.Points(geometry, material))
       }
       const all = []
-      for (const [kind, points] of Object.entries(collected)) {
-        const thinned = thinPoints(points, HOUSE_DOTS[kind].cell)
+      for (const kind of ['wall', 'roof']) {
+        const thinned = thinPoints(collected[kind] ?? [], HOUSE_DOTS[kind].cell)
         all.push(...thinned)
-        addDots(kind, thinned)
+        // a few of a surface's squares are pale
+        const plain = []
+        const pale = []
+        for (let index = 0; index < thinned.length; index += 3) {
+          ;(random() < HOUSE_FLECKS ? pale : plain).push(thinned[index], thinned[index + 1], thinned[index + 2])
+        }
+        addDots(kind, plain)
+        addDots('speck', pale)
       }
-      const reach = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).length() * 0.09
+      addDots('speck', thinPoints(collected.speck ?? [], HOUSE_DOTS.speck.cell))
+      // the edges: ragged lines of squares, with larger clumps along them
+      for (const kind of ['edge', 'clump']) {
+        const ragged = raggedPoints(thinPoints(collected.edge ?? [], HOUSE_DOTS[kind].cell), HOUSE_RAGGED, random)
+        all.push(...ragged)
+        addDots(kind, ragged)
+      }
+      addDots('spark', thinPoints(collected.spark ?? [], HOUSE_DOTS.spark.cell))
+      const reach = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).length() * 0.12
       // stand the house on its middle, so it turns in place
       const box = new THREE.Box3().setFromObject(model)
       const centre = box.getCenter(new THREE.Vector3())
@@ -97,6 +126,30 @@ export function StageModel({ src = 'media/red-particle-house.glb' }) {
       model.position.sub(centre)
       const pivot = new THREE.Group()
       pivot.add(model)
+      // the ground under the house: fine lines, and a bright one (a thin strip, so it keeps its width) every few
+      const floor = -size.y / 2 - 0.04
+      const fine = []
+      const strip = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+      const bright = new THREE.MeshBasicMaterial({ color: HOUSE_GROUND.line })
+      const { reach: far, width } = HOUSE_GROUND
+      for (const [place, isBright] of groundLines()) {
+        if (!isBright) {
+          fine.push(-far, floor, place, far, floor, place, place, floor, -far, place, floor, far)
+          continue
+        }
+        for (const along of [true, false]) {
+          const line = new THREE.Mesh(strip, bright)
+          line.position.set(along ? 0 : place, floor, along ? place : 0)
+          line.scale.set(along ? far * 2 : width, 1, along ? width : far * 2)
+          pivot.add(line)
+        }
+      }
+      const fineGeometry = new THREE.BufferGeometry()
+      fineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(fine, 3))
+      const fineMaterial = new THREE.LineBasicMaterial({ color: HOUSE_GROUND.fine })
+      pivot.add(new THREE.LineSegments(fineGeometry, fineMaterial))
+      geometries.push(strip, fineGeometry)
+      materials.push(bright, fineMaterial)
       scene.add(pivot)
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
@@ -110,7 +163,7 @@ export function StageModel({ src = 'media/red-particle-house.glb' }) {
         camera.aspect = rect.width / rect.height
         // the house as large as the box allows: the sphere round it is a little larger than the house seen from any side
         const fit = Math.min(camera.fov, (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) * 180) / Math.PI)
-        const distance = (radius * 0.9) / Math.sin((fit * Math.PI) / 360)
+        const distance = (radius * 0.96) / Math.sin((fit * Math.PI) / 360)
         camera.position.set(0, Math.sin(LOOK_DOWN) * distance, Math.cos(LOOK_DOWN) * distance)
         camera.lookAt(0, 0, 0)
         camera.updateProjectionMatrix()
@@ -157,6 +210,6 @@ export function StageModel({ src = 'media/red-particle-house.glb' }) {
     ref: canvasRef,
     className: 'stage-model',
     role: 'img',
-    'aria-label': '점으로 된 집, 천천히 돈다',
+    'aria-label': '점으로 된 집, 바닥 격자와 함께 천천히 돈다',
   })
 }
