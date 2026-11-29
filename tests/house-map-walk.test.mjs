@@ -50,6 +50,7 @@ test('the matches go into the rooms that have a door, and along the corridors al
     bedroom: [900, 150], 'clock room': [790, 240], 'round rug room': [880, 390], 'red sitting room': [860, 465],
     pool: [783, 640], 'shoe room': [900, 570], 'red bench room': [750, 740], 'stairs room': [920, 735],
     'front corridor': [300, 700], 'upper left corridor': [195, 250], 'beside the stairs': [750, 320],
+    'left stairs': [590, 360], 'right stairs': [668, 360],
   }
   Object.entries(places).forEach(([name, [x, y]]) => assert.ok(walkableNear(x, y), `no floor in the ${name}`))
 })
@@ -122,4 +123,15 @@ test('a match walks unhurried, and stands on its feet', () => {
   assert.equal(HOUSE_MAP_WALK.walkSpeed, 2.4)
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
   assert.match(css, /\.character-world \.wandering-character-entity,[^{]*\{\s*transform: translate3d\(-50%, -96%, 0\) !important/)
+})
+
+test('the matches climb the stairs under the V: both flights are floor, and now and then a match is sent up one', () => {
+  const navigation = createInteriorNavigation(HOUSE_MAP_WALK)
+  const { share, cells } = navigation.visits
+  assert.ok(share > 0 && share < 0.2)
+  const left = cells.filter(({ x }) => x < 123)
+  assert.ok(left.length > 5 && cells.length - left.length > 5, 'both flights have steps to go to')
+  // a draw under the share sends the match to a step
+  const state = advanceWanderState(createWanderState(HOUSE_MAP_WALK.spawnCells[0]), navigation, 0, () => 0.01, HOUSE_MAP_WALK.walkSpeed)
+  assert.ok(cells.some(({ x, y }) => x === state.target.x && y === state.target.y))
 })

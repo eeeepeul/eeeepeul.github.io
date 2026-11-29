@@ -104,6 +104,13 @@ export const ROOMS = [
   },
 ]
 
+// The two flights of stairs under the V, walked up from the lawn below them to under its walls (the steps only, not the
+// rails along the V).
+export const STAIRS = [
+  [[574, 300], [622, 354], [621, 384], [574, 384]],
+  [[686, 300], [686, 384], [647, 384], [647, 354]],
+]
+
 // Narrow ways with no room to spare, as lines to walk along, [x, y] after [x, y]: the garden's paths between its flower
 // beds, the strip of corridor above the garden, the foot of the round table room and the side of the pool.
 export const PATHS = [
@@ -120,6 +127,8 @@ export const PATHS = [
   // across the clock room, from its door to the bedroom's
   [[790, 243], [806, 255], [838, 252], [854, 244], [868, 249], [884, 246], [897, 232], [897, 214]],
   [[807, 706], [807, 682], [784, 682], [784, 617], [925, 617]],
+  // from the lawn left of the tree to the foot of the left stairs
+  [[540, 386], [560, 382], [590, 378]],
   // from the upper door to the fountain
   [[299, 148], [299, 196]],
   // from the lower door round the foot of the fountain to the two side paths
@@ -158,7 +167,7 @@ export const DOORS = [
   [[842, 560], [872, 560]],
 ]
 
-const inShape = (x, y, shape) => {
+export const inShape = (x, y, shape) => {
   if (!Array.isArray(shape[0])) return x >= shape[0] && x < shape[2] && y >= shape[1] && y < shape[3]
   let hit = false
   for (let a = 0, b = shape.length - 1; a < shape.length; b = a, a += 1) {
@@ -189,6 +198,7 @@ export const offLine = (x, y, line) => {
 export function walkCells(rgba, width, height, { cells, cell, offsetX, offsetY }) {
   const open = (px, py) => {
     if (px < 0 || py < 0 || px >= width || py >= height) return false
+    if (STAIRS.some((flight) => inShape(px + 0.5, py + 0.5, flight))) return true
     const i = (py * width + px) * 4
     for (const room of ROOMS) {
       if (!inShape(px + 0.5, py + 0.5, room.floor)) continue
