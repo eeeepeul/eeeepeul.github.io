@@ -307,13 +307,13 @@
   box-shadow: inset 0 0 0 2px var(--red);
 }
 
-/* ---- the panel of the second pages as a close-set grid (supplied picture), in the home page's colours: between the groups the pale ground of its margin,
+/* ---- the panel of the second pages as a close-set grid (supplied picture), in the home page's colours: its dark ground,
    one-pixel black lines round every group and every choice, the brown title strips with cream lettering of the visitor
    record's head, the pale ground of its bars behind the choices. Drawn at the stage's own size (no longer drawn small and
    enlarged), so its lettering is the size of the home page's (11.6). */
 .second-stage .pixel-custom-sidebar {
   --k: 1;
-  --ground: #d3d5c2; /* the home page's margin between its boxes, as it is seen */
+  --ground: #1b1b1a;
   --box: #c4bfae;
   --light: #e3e3d8;
   --strip: #5e4a42;
@@ -331,7 +331,7 @@
 }
 
 .second-stage .color-panel:has(.pixel-custom-sidebar) {
-  background: #d3d5c2;
+  background: #1b1b1a;
   box-shadow: inset 0 0 0 1px #151412;
 }
 
@@ -391,7 +391,7 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-preview-frame {
-  background: #151412;
+  background: #d3d5c2; /* the home page's pale ground */
   border: 1px solid var(--line);
   box-shadow: none;
 }
