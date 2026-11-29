@@ -27,10 +27,10 @@ function Icon({ children }) {
   )
 }
 
-// the camera key: a camera with its lens in the middle
+// the camera key: the supplied 24 x 24 camera, drawn as lines (a wide body, a low bump on top, a large lens)
 const CAMERA = [
-  createElement('path', { key: 'a', d: 'M3 8.5h4l1.8-2.5h6.4L17 8.5h4V19H3z' }),
-  createElement('circle', { key: 'b', cx: 12, cy: 13.5, r: 3.4 }),
+  createElement('path', { key: 'a', d: 'M3 6h5.4l1.2-2h4.8l1.2 2H21v14H3z' }),
+  createElement('circle', { key: 'b', cx: 12, cy: 13, r: 4 }),
 ]
 // the back key: an arrow to the left
 const BACK = [
