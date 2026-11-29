@@ -135,3 +135,16 @@ test('the matches climb the stairs under the V: both flights are floor, and now 
   const state = advanceWanderState(createWanderState(HOUSE_MAP_WALK.spawnCells[0]), navigation, 0, () => 0.01, HOUSE_MAP_WALK.walkSpeed)
   assert.ok(cells.some(({ x, y }) => x === state.target.x && y === state.target.y))
 })
+
+test('a match walks off the side of either flight of stairs onto the floor beside it', () => {
+  const navigation = createInteriorNavigation(HOUSE_MAP_WALK)
+  const at = (x, y) => {
+    const [cx, cy] = cellOf(x, y)
+    return { x: cx, y: cy }
+  }
+  // from partway up the stairs to the floor beside them: a short way, not round by the lawn below
+  ;[[at(589, 342), at(555, 327)], [at(671, 340), at(703, 318)]].forEach(([from, to]) => {
+    const path = navigation.findPath(from, to)
+    assert.ok(path.length > 0 && path.length < 16, `${from.x}:${from.y} to ${to.x}:${to.y} takes ${path.length} cells`)
+  })
+})

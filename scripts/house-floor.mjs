@@ -129,6 +129,9 @@ export const PATHS = [
   [[807, 706], [807, 682], [784, 682], [784, 617], [925, 617]],
   // from the lawn left of the tree to the foot of the left stairs
   [[540, 386], [560, 382], [590, 378]],
+  // off the side of each flight of stairs, partway up, onto the dark floor beside it (and back)
+  [[590, 358], [587, 338], [578, 328], [560, 327], [552, 327]],
+  [[668, 358], [672, 334], [682, 320], [696, 318], [706, 318]],
   // from the upper door to the fountain
   [[299, 148], [299, 196]],
   // from the lower door round the foot of the fountain to the two side paths
