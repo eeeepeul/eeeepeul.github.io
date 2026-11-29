@@ -3,6 +3,7 @@
 import { createElement, useEffect, useState } from 'react'
 import { StageCalendar } from './StageCalendar.mjs'
 import { StageDrawingShelf, StageShelfInput } from './StageDrawingShelf.mjs'
+import { SECOND_GUIDE_NOTES, StageGuide } from './StageGuide.mjs'
 import { StageMiniMap } from './StageMiniMap.mjs'
 import { StageRoomStatus } from './StageRoomStatus.mjs'
 import { StageToolBar } from './StageToolBar.mjs'
@@ -80,7 +81,9 @@ export function SecondStage({ children, houseHref }) {
             : createElement('b', { className: 'second-stage__number' }, number)
         )
       ),
-      children
+      children,
+      // the notes over the whole page, opened by the info key of the tool bar
+      createElement(StageGuide, { notes: SECOND_GUIDE_NOTES, legal: false })
     )
   )
 }

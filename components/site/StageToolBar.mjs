@@ -7,8 +7,9 @@ import { assetPath } from '../../lib/asset-path.mjs'
 // mooeemee mark, and the three keys (the camera, the music and the info key), with the back key under them. It is drawn
 // 73 x 363 (the supplied bar, 296 high, and one more place for the back key) and made to fit its box (see .stage-tools in
 // globals.css). The camera key puts up the frame for a proof shot of the room (StagePhoto) and the music key opens the CD Player window;
-// each shows pressed while its window is open. The info key does nothing yet, but stays pressed in after a press until
-// pressed again; the fold box only stands there for now. The back key, made as the others, goes back to the main page.
+// each shows pressed while its window is open. The info key lays the guide's notes over the page (StageGuide) and shows
+// pressed while they lie there; the fold box only stands there for now. The back key, made as the others, goes back to
+// the main page.
 function Icon({ children }) {
   return createElement(
     'svg',
@@ -65,16 +66,13 @@ export function StageToolBar({ backHref = '/', backLabel = '뒤로가기' }) {
     return () => window.removeEventListener('stage:photo-state', onState)
   }, [])
 
-  // the keys with nothing to open keep their own pressed state
-  const [held, setHeld] = useState({})
-  const holdKey = (name, label) => ({
-    type: 'button',
-    className: `stage-tools__tool stage-tools__tool--${name}${held[name] ? ' is-pressed' : ''}`,
-    'aria-label': label,
-    title: label,
-    'aria-pressed': Boolean(held[name]),
-    onClick: () => setHeld((current) => ({ ...current, [name]: !current[name] })),
-  })
+  // the info key shows pressed while the guide lies over the page (StageGuide tells it)
+  const [guideOpen, setGuideOpen] = useState(false)
+  useEffect(() => {
+    const onState = (event) => setGuideOpen(Boolean(event.detail && event.detail.open))
+    window.addEventListener('stage:guide-state', onState)
+    return () => window.removeEventListener('stage:guide-state', onState)
+  }, [])
 
   return createElement(
     'nav',
@@ -117,7 +115,14 @@ export function StageToolBar({ backHref = '/', backLabel = '뒤로가기' }) {
     ),
     createElement(
       'button',
-      holdKey('three', '정보와 범례'),
+      {
+        type: 'button',
+        className: `stage-tools__tool stage-tools__tool--three${guideOpen ? ' is-pressed' : ''}`,
+        'aria-label': '정보와 범례',
+        title: '정보와 범례',
+        'aria-pressed': guideOpen,
+        onClick: () => window.dispatchEvent(new CustomEvent('stage:guide', { detail: { toggle: true } })),
+      },
       createElement(Icon, null, INFO)
     ),
     createElement(
