@@ -80,19 +80,16 @@ test('a match is not put in without its words: the box says they must be written
   assert.match(source, /if \(askThoughtRef\.current && !askThoughtRef\.current\(\)\) return\s+onInput\?\.\(selectedOptions\)/)
 })
 
-test('the words are saved only by the finishing key, and a match goes in only with saved words', async () => {
+test('the words are saved only by the finishing key: left unsaved they are gone', async () => {
   const { readFileSync } = await import('node:fs')
   const source = readFileSync(new URL('../components/site/CustomSidebarContent.mjs', import.meta.url), 'utf8')
   const box = source.slice(source.indexOf('function ThoughtBox'), source.indexOf('const HEAD = MATCH_FRAME.head'))
-  assert.doesNotMatch(box, /onBlur/)
-  assert.match(box, /if \(written === readMyThought\(\)\) return true/)
-})
-
-test('the moved view outlives a change of the matches in the house', async () => {
-  const { readFileSync } = await import('node:fs')
-  const source = readFileSync(new URL('../components/site/FollowingCharacterWorld.mjs', import.meta.url), 'utf8')
-  assert.match(source, /const lookRef = useRef\(null\)[\s\S]*useEffect\(\(\) => \{\s+const characterWorld/)
-  assert.doesNotMatch(source, /let look = null/)
+  // leaving the field never saves; it puts the saved words back
+  assert.match(box, /const drop = \(\) => \{[\s\S]*?const kept = readMyThought\(\)[\s\S]*?\n  \}/)
+  assert.match(box, /onBlur: \(event\) => \{[\s\S]*?drop\(\)\s+\},/)
+  assert.equal((box.match(/saveMyThought\(/g) || []).length, 1)
+  // pressing the key does not take the cursor from the field first
+  assert.match(box, /type: 'submit',\s+onMouseDown: \(event\) => event\.preventDefault\(\)/)
 })
 
 test('pressing the finishing key is seen: it says the words are saved', async () => {

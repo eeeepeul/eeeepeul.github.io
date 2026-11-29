@@ -222,9 +222,10 @@ function PatternSetting({ label, value, max = 10 }) {
 
 // "what's on your mind?": what is written here shows over the head of the visitor's match (lib/match-thoughts.mjs). The
 // field holds the words as they are now, so what was written on the card that greets a visitor on the home page is in it
-// when they arrive. What is written is saved only when 완료 (or Enter) is pressed; saving an emptied field forgets the
-// words. A match is put in only with saved words: asked then (`askRef`), an empty field says that the words must be
-// written and takes the cursor, and words not yet saved make the 완료 key blink.
+// when they arrive. What is written is saved only when 완료 (or Enter) is pressed: leave the field without it and what
+// was written is gone, the field holding the saved words again. Saving an emptied field forgets the words. A match is
+// put in only with saved words: asked then (`askRef`) with none, the field says that they must be written and takes the
+// cursor.
 function ThoughtBox({ askRef }) {
   const fieldRef = useRef(null)
   // whether the visitor has changed the field since the words were last put in it or taken from it
@@ -235,9 +236,6 @@ function ThoughtBox({ askRef }) {
   const [filled, setFilled] = useState(false)
   // whether a match was to be put in with nothing written
   const [missing, setMissing] = useState(false)
-  // how many times a match was to be put in with words not yet saved: each makes the finishing key blink anew
-  const [nudged, setNudged] = useState(0)
-  const keyRef = useRef(null)
   // just after words are saved the finishing key says so for a moment, so the press is seen to have done something
   const [done, setDone] = useState(false)
   useEffect(() => {
@@ -246,19 +244,26 @@ function ThoughtBox({ askRef }) {
     return () => window.clearTimeout(timer)
   }, [done])
 
-  // asked before a match is put in: true if the words in the field are saved ones
+  // whether the finishing key is held down (kept by hand: the press below does not let the browser mark it)
+  const [pressed, setPressed] = useState(false)
+
+  // what was written and not saved is dropped: the field holds the saved words again
+  const drop = () => {
+    if (!changed.current) return
+    changed.current = false
+    const kept = readMyThought()
+    if (fieldRef.current) fieldRef.current.value = kept
+    setFilled(Boolean(kept))
+  }
+
+  // asked before a match is put in: true if there are saved words
   useEffect(() => {
     if (!askRef) return undefined
     askRef.current = () => {
-      const written = cleanThought(fieldRef.current?.value)
-      if (!written) {
-        setMissing(true)
-        fieldRef.current?.focus()
-        return false
-      }
-      if (written === readMyThought()) return true
-      setNudged((count) => count + 1)
-      keyRef.current?.focus()
+      drop()
+      if (cleanThought(fieldRef.current?.value)) return true
+      setMissing(true)
+      fieldRef.current?.focus()
       return false
     }
     return () => {
@@ -298,6 +303,11 @@ function ThoughtBox({ askRef }) {
         take()
         fieldRef.current?.blur()
       },
+      onBlur: (event) => {
+        // (not when the cursor only goes on to the finishing key, nor when the whole window is left for a while)
+        if (event.currentTarget.contains(event.relatedTarget) || document.activeElement === event.target) return
+        drop()
+      },
     },
     createElement('input', {
       ref: fieldRef,
@@ -317,8 +327,17 @@ function ThoughtBox({ askRef }) {
     }),
     createElement(
       'button',
-      { ref: keyRef, type: 'submit' },
-      createElement('i', { key: nudged, className: nudged ? 'is-nudged' : undefined }, done ? '저장됨' : '완료')
+      // (pressing it leaves the cursor in the field, so the words are still there to be saved)
+      {
+        type: 'submit',
+        onMouseDown: (event) => event.preventDefault(),
+        className: pressed ? 'is-pressed' : undefined,
+        onPointerDown: () => setPressed(true),
+        onPointerUp: () => setPressed(false),
+        onPointerLeave: () => setPressed(false),
+        onPointerCancel: () => setPressed(false),
+      },
+      createElement('i', null, done ? '저장됨' : '완료')
     )
   )
 }

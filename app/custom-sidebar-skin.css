@@ -589,30 +589,13 @@
   color: #9c3217;
 }
 
-/* a match was to be put in with words not yet saved: the finishing key blinks, to be pressed first */
-.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words i.is-nudged {
-  animation: pixel-question-nudge 0.32s steps(1, end) 4;
-}
-
-@keyframes pixel-question-nudge {
-  0% {
-    color: #151412;
-    background: #eae2c4;
-  }
-
-  50% {
-    color: #eae2c4;
-    background: #5e4a42;
-  }
-}
-
 /* the finishing key is a key to press: it goes in when pressed (its pointer is the pages' arrow for what can be pressed) */
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question button {
   cursor: pointer;
 }
 
-.second-stage .pixel-custom-sidebar .pixel-sidebar-question button:active i,
-.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words button:active i {
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question button:is(:active, .is-pressed) i,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words button:is(:active, .is-pressed) i {
   color: #eae2c4;
   background: #3b2e29;
   box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.55);
