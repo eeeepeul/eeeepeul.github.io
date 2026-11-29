@@ -161,28 +161,6 @@
   font-weight: 400;
 }
 
-/* the fold box is the whole bar, unseen: pressing the bar folds the group away (and brings it back) */
-.pixel-custom-sidebar .max-rollout-toggle {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  opacity: 0;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.pixel-custom-sidebar .max-rollout-toggle:focus-visible {
-  opacity: 1;
-  outline: 1px solid var(--red);
-  outline-offset: -2px;
-}
-
-.pixel-custom-sidebar .max-rollout-toggle::before,
-.pixel-custom-sidebar .max-rollout-toggle::after {
-  display: none;
-}
-
 .pixel-custom-sidebar .pixel-custom-row-header > span:not(.pixel-custom-row-arrows) {
   position: relative;
   z-index: 1;
