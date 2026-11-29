@@ -1,97 +1,205 @@
 'use client'
 
 import { createElement, useCallback, useEffect, useRef, useState } from 'react'
-import { readMyThought } from '../../lib/match-thoughts.mjs'
+import { assetPath } from '../../lib/asset-path.mjs'
 import { captureRoom } from '../../lib/room-capture.mjs'
-import { PHOTO_FRAME, PHOTO_TITLE, photoFileName, photoStamp, wrapWords } from '../../lib/room-photo.mjs'
+import { moveRoomLook, pinchStep, releaseRoomLook, wheelZoom } from '../../lib/room-look.mjs'
+import { PHOTO_FRAME, PHOTO_TITLE_ART, drawPhotoLayout, photoFileName } from '../../lib/room-photo.mjs'
+import { getRoomZoom, setRoomZoom } from '../../lib/room-zoom.mjs'
 
-// The proof shot: the camera key of the tool bar (StageToolBar) takes a picture of what the room is showing, and a
-// window over the room (in the look of the Paint window) shows it, to be saved or taken again. The picture stands in a
-// pale frame with the house's name, the day and the time, and what the visitor last wrote.
-const FONT = "'Pretendard', 'Apple SD Gothic Neo', 'Helvetica Neue', Arial, sans-serif"
+// The proof shot. The camera key of the tool bar (StageToolBar) puts an upright frame over the room, in the supplied
+// layout, and waits: the room goes on living under it, scrolling or pinching zooms and dragging moves about the house
+// (lib/room-look.mjs), and the shot is taken when the visitor presses 촬영. A window in the look of the Paint window then shows it, to be
+// saved or taken again.
 
-async function makeShot(now) {
+let titleLoading = null
+const loadTitle = () => {
+  titleLoading ??= new Promise((resolve) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => {
+      titleLoading = null
+      resolve(null)
+    }
+    image.src = assetPath(PHOTO_TITLE_ART.src)
+  })
+  return titleLoading
+}
+
+// what the frame holds, as a picture of the layout's own size
+async function makeShot(frame, now) {
   const room = document.querySelector('.house-interior-camera-viewport')
-  if (!room) throw new Error('no room')
+  if (!room || !frame) throw new Error('no room')
+  const title = await loadTitle()
+  if (!title) throw new Error('no lettering')
   const view = room.getBoundingClientRect()
-  const { width, border, band } = PHOTO_FRAME
-  const height = Math.round((width * view.height) / view.width)
+  const aim = frame.getBoundingClientRect()
+  const scale = PHOTO_FRAME.width / aim.width
   const canvas = document.createElement('canvas')
-  canvas.width = width + border * 2
-  canvas.height = height + border + band
+  canvas.width = PHOTO_FRAME.width
+  canvas.height = PHOTO_FRAME.height
   const context = canvas.getContext('2d')
-  context.fillStyle = '#eceddf'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  await captureRoom(context, room, { x: border, y: border, width, height })
-  context.strokeStyle = '#151412'
-  context.lineWidth = 3
-  context.strokeRect(border, border, width, height)
-  context.strokeRect(1.5, 1.5, canvas.width - 3, canvas.height - 3)
-
-  await document.fonts?.load(`700 52px Pretendard`).catch(() => {})
-  const top = border + height
-  context.textBaseline = 'alphabetic'
-  context.textAlign = 'left'
-  context.fillStyle = '#1b1b1a'
-  context.font = `700 54px ${FONT}`
-  context.fillText(PHOTO_TITLE, border, top + 92)
-  context.fillStyle = '#595a52'
-  context.font = `400 32px ${FONT}`
-  context.fillText(photoStamp(now), border, top + 146)
-  const words = readMyThought()
-  if (words) {
-    context.textAlign = 'right'
-    context.fillStyle = '#1b1b1a'
-    context.font = `400 40px ${FONT}`
-    const lines = wrapWords(`“${words}”`, width * 0.52, (text) => context.measureText(text).width)
-    lines.forEach((line, index) => context.fillText(line, canvas.width - border, top + (lines.length > 1 ? 86 : 116) + index * 56))
-  }
+  await captureRoom(context, room, {
+    x: (view.left - aim.left) * scale,
+    y: (view.top - aim.top) * scale,
+    width: view.width * scale,
+    height: view.height * scale,
+  })
+  drawPhotoLayout(context, now, title)
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('no picture')
   return URL.createObjectURL(blob)
 }
 
+// the frame being aimed, the layout over the living room, with the room round it dimmed
+function Aim({ frameRef }) {
+  const surfaceRef = useRef(null)
+  const layoutRef = useRef(null)
+  useEffect(() => {
+    let gone = false
+    let timer = 0
+    const draw = async () => {
+      const title = await loadTitle()
+      const canvas = layoutRef.current
+      if (gone || !canvas) return
+      const context = canvas.getContext('2d')
+      context.clearRect(0, 0, canvas.width, canvas.height)
+      drawPhotoLayout(context, new Date(), title)
+      // (drawn again now and then, so the day turns with the clock)
+      timer = window.setTimeout(draw, 20000)
+    }
+    void draw()
+    return () => {
+      gone = true
+      window.clearTimeout(timer)
+    }
+  }, [])
+
+  // over the room, scrolling or two fingers zoom the view and dragging moves it
+  useEffect(() => {
+    const surface = surfaceRef.current
+    // the stage is shown larger or smaller than it is made
+    const shown = () => surface.getBoundingClientRect().width / surface.offsetWidth || 1
+    const onWheel = (event) => {
+      // (the page itself neither scrolls nor goes back)
+      event.preventDefault()
+      setRoomZoom(getRoomZoom() * wheelZoom(event, window.innerHeight))
+    }
+    // the fingers (or the mouse) held down on the room, by their number
+    const held = new Map()
+    const onDown = (event) => {
+      if (event.button > 0 || held.size >= 2) return
+      event.preventDefault()
+      held.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      surface.setPointerCapture?.(event.pointerId)
+    }
+    const onMove = (event) => {
+      const last = held.get(event.pointerId)
+      if (!last) return
+      const before = [...held.values()]
+      held.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (held.size === 2) {
+        const { factor, dx, dy } = pinchStep(before, [...held.values()])
+        setRoomZoom(getRoomZoom() * factor)
+        moveRoomLook(dx / shown(), dy / shown())
+        return
+      }
+      // the house is pulled along with the hand, so the view goes the other way
+      moveRoomLook((last.x - event.clientX) / shown(), (last.y - event.clientY) / shown())
+    }
+    const onUp = (event) => {
+      held.delete(event.pointerId)
+    }
+    surface.addEventListener('wheel', onWheel, { passive: false })
+    surface.addEventListener('pointerdown', onDown)
+    surface.addEventListener('pointermove', onMove)
+    surface.addEventListener('pointerup', onUp)
+    surface.addEventListener('pointercancel', onUp)
+    return () => {
+      surface.removeEventListener('wheel', onWheel)
+      surface.removeEventListener('pointerdown', onDown)
+      surface.removeEventListener('pointermove', onMove)
+      surface.removeEventListener('pointerup', onUp)
+      surface.removeEventListener('pointercancel', onUp)
+    }
+  }, [])
+
+  return createElement(
+    'div',
+    { ref: surfaceRef, className: 'stage-photo__surface' },
+    createElement(
+      'div',
+      { ref: frameRef, className: 'stage-photo__aim' },
+      createElement('canvas', { ref: layoutRef, width: PHOTO_FRAME.width, height: PHOTO_FRAME.height, 'aria-hidden': 'true' })
+    )
+  )
+}
+
 export function StagePhoto() {
-  // null while closed; then { url, name } of the shot, or { failed } when it could not be made
+  // null while closed; { ready } while the frame waits; then { url, name } of the shot, or { failed }
   const [shot, setShot] = useState(null)
   const [flash, setFlash] = useState(0)
+  const frameRef = useRef(null)
   const busy = useRef(false)
   const url = useRef(null)
+  const open = useRef(false)
+  // how near the room was shown before the camera was taken up
+  const zoomBefore = useRef(1)
 
   const drop = () => {
     if (url.current) URL.revokeObjectURL(url.current)
     url.current = null
   }
+  const show = useCallback((next) => {
+    open.current = Boolean(next)
+    setShot(next)
+  }, [])
   const close = useCallback(() => {
     drop()
-    setShot(null)
-  }, [])
+    // the camera goes back to its own looking, as near as it was
+    releaseRoomLook()
+    setRoomZoom(zoomBefore.current)
+    show(null)
+  }, [show])
+  const aim = useCallback(() => {
+    drop()
+    show({ ready: true })
+  }, [show])
   const take = useCallback(async () => {
     if (busy.current) return
     busy.current = true
     const now = new Date()
     try {
-      const made = await makeShot(now)
+      const made = await makeShot(frameRef.current, now)
+      // (closed while it was being made: it is not shown)
+      if (!open.current) {
+        URL.revokeObjectURL(made)
+        return
+      }
       drop()
       url.current = made
       setFlash((count) => count + 1)
-      setShot({ url: made, name: photoFileName(now) })
+      show({ url: made, name: photoFileName(now) })
     } catch {
-      setShot({ failed: true })
+      if (open.current) show({ failed: true })
     } finally {
       busy.current = false
     }
-  }, [])
+  }, [show])
 
   useEffect(() => {
-    // the camera key takes a shot, and closes the window when it is already open
-    const onKeyPress = () => (url.current ? close() : take())
+    // the camera key puts the frame up, and closes it (or the shot's window) when pressed again
+    const onKeyPress = () => {
+      if (open.current) return close()
+      zoomBefore.current = getRoomZoom()
+      return aim()
+    }
     window.addEventListener('stage:take-photo', onKeyPress)
     return () => {
       window.removeEventListener('stage:take-photo', onKeyPress)
       drop()
     }
-  }, [take, close])
+  }, [aim, close])
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('stage:photo-state', { detail: { open: Boolean(shot) } }))
@@ -104,6 +212,25 @@ export function StagePhoto() {
   }, [shot, close])
 
   if (!shot) return null
+
+  const key = (label, onClick, more = {}) =>
+    createElement('button', { type: 'button', className: 'stage-photo__key', onClick, ...more }, label)
+
+  if (shot.ready) {
+    return createElement(
+      'div',
+      { className: 'stage-photo stage-photo--ready' },
+      createElement(Aim, { frameRef }),
+      // how to look about, said over the top of the frame while it waits (it is gone once the shot is taken)
+      createElement('p', { className: 'stage-photo__hint' }, '스크롤하거나 끌어서 둘러보기'),
+      createElement(
+        'div',
+        { className: 'stage-photo__bar', role: 'group', 'aria-label': '인증샷 촬영' },
+        key('촬영', take, { className: 'stage-photo__key stage-photo__key--shoot', autoFocus: true }),
+        key('닫기', close)
+      )
+    )
+  }
 
   return createElement(
     'div',
@@ -125,8 +252,8 @@ export function StagePhoto() {
         'div',
         { className: 'stage-photo__keys' },
         shot.failed ? null : createElement('a', { className: 'stage-photo__key', href: shot.url, download: shot.name }, '저장'),
-        createElement('button', { type: 'button', className: 'stage-photo__key', onClick: take }, '다시 찍기'),
-        createElement('button', { type: 'button', className: 'stage-photo__key', onClick: close }, '닫기')
+        key('다시 찍기', aim),
+        key('닫기', close)
       )
     )
   )

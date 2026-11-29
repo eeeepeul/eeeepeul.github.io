@@ -5888,7 +5888,7 @@ html[data-force-landscape] .stage {
 .stage-calendar__number {
   position: relative;
   z-index: 1;
-  font-size: 34px;
+  font-size: 29px;
   line-height: 1;
   color: var(--ink);
 }
@@ -6492,6 +6492,22 @@ body:has(.drawing-pad__canvas:hover) .compass-cursor-mark {
 
 body:has(.drawing-pad__bar:hover) .compass-cursor-mark,
 body:has(.drawing-pad__bar:active) .compass-cursor-mark {
+  opacity: 0;
+}
+
+/* ---- while a proof shot is aimed the pointer over the room is the same hand: the house is dragged ---- */
+.compass-cursor-active .stage-photo--ready,
+.compass-cursor-active .stage-photo--ready * {
+  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 9 9, grab !important;
+}
+
+.compass-cursor-active .stage-photo--ready :active,
+.compass-cursor-active .stage-photo--ready :active * {
+  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 9 9, grabbing !important;
+}
+
+body:has(.stage-photo--ready :hover) .compass-cursor-mark,
+body:has(.stage-photo--ready :active) .compass-cursor-mark {
   opacity: 0;
 }
 
@@ -8021,10 +8037,8 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
    the picture is taken ---- */
 .stage-photo {
   position: absolute;
-  top: 24px;
-  right: 410px;
-  bottom: 25px;
-  left: 178px;
+  /* it lies in the room's own box */
+  inset: 0;
   z-index: 58;
   display: grid;
   place-items: center;
@@ -8049,10 +8063,85 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   }
 }
 
+/* waiting for the shot: the room is dimmed round the upright frame, and the whole of it is scrolled or dragged to look
+   round the house */
+.stage-photo--ready {
+  display: block;
+  overflow: hidden;
+}
+
+.stage-photo__surface {
+  position: absolute;
+  inset: 0;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage-photo__aim {
+  position: absolute;
+  top: 14px;
+  left: calc(50% - 265.5px);
+  width: 531px;
+  height: 944px;
+  box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.45);
+}
+
+.stage-photo__aim canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-photo__hint {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  margin: 0;
+  padding: 12px 20px;
+  color: #1b1b1a;
+  background: #d3d5c2;
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+  font-size: 18px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  /* a drag begun on it still moves the view */
+  pointer-events: none;
+}
+
+.stage-photo__bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: #d3d5c2;
+  border: 3px solid #1b1b1a;
+  box-shadow: 0 0 0 1px #151412, 6px 8px 0 rgba(0, 0, 0, 0.25);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.stage-photo__key.stage-photo__key--shoot {
+  min-width: 220px;
+  color: #eceddf;
+  background: #5e4a42;
+  box-shadow: inset 1px 1px 0 #967666, inset -2px -2px 0 #3b2e29;
+}
+
+.stage-photo__key.stage-photo__key--shoot:active {
+  background: #4c3b35;
+  box-shadow: inset 2px 2px 0 #3b2e29;
+}
+
 .stage-photo__window {
   position: relative;
   box-sizing: border-box;
-  width: 860px;
+  width: 524px;
   padding: 3px;
   color: #1b1b1a;
   background: #d3d5c2;
@@ -8078,8 +8167,10 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
 .stage-photo__picture {
   display: block;
   box-sizing: border-box;
-  width: calc(100% - 16px);
-  margin: 8px;
+  width: auto;
+  height: 880px;
+  aspect-ratio: 9 / 16;
+  margin: 8px auto;
   border: 1px solid #151412;
 }
 

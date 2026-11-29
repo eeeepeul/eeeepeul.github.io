@@ -6,7 +6,7 @@ import { assetPath } from '../../lib/asset-path.mjs'
 // Box 3 of the second pages: the tool bar of the map, as in the supplied picture: a dark head with its fold box, the
 // mooeemee mark, and the three keys (the camera, the music and the info key), with the back key under them. It is drawn
 // 73 x 363 (the supplied bar, 296 high, and one more place for the back key) and made to fit its box (see .stage-tools in
-// globals.css). The camera key takes a proof shot of the room (StagePhoto) and the music key opens the CD Player window;
+// globals.css). The camera key puts up the frame for a proof shot of the room (StagePhoto) and the music key opens the CD Player window;
 // each shows pressed while its window is open. The info key does nothing yet, but stays pressed in after a press until
 // pressed again; the fold box only stands there for now. The back key, made as the others, goes back to the main page.
 function Icon({ children }) {

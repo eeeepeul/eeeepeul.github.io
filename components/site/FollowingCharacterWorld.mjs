@@ -1,6 +1,7 @@
 'use client'
 
 import { getRoomZoom } from '../../lib/room-zoom.mjs'
+import { movedLook, takeRoomLook } from '../../lib/room-look.mjs'
 import { createElement, useEffect, useRef } from 'react'
 import { MATCH_FRAME } from '../../lib/match-figure-frame.mjs'
 import { FLAME_CHOICES, SHADOW_SRC, choiceOf, shoeSrc } from '../../lib/match-parts.mjs'
@@ -48,8 +49,8 @@ const applyCamera = (cameraWorld, viewport, target, map, zoom = 1) => {
 
   cameraWorld.style.transformOrigin = '0 0'
   cameraWorld.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${zoom})`
-  cameraWorld.dataset.viewX = (((viewportWidth / 2 - x) / shownWidth) * map.width).toFixed(1)
-  cameraWorld.dataset.viewY = (((viewportHeight / 2 - y) / shownHeight) * map.height).toFixed(1)
+  cameraWorld.dataset.viewX = (((viewportWidth / 2 - x) / shownWidth) * map.width).toFixed(2)
+  cameraWorld.dataset.viewY = (((viewportHeight / 2 - y) / shownHeight) * map.height).toFixed(2)
 }
 
 const DEFAULT_LOOK = Object.freeze({ 'match-color': 0, expression: 0, 'flame-color': 0, 'flame-shape': 0, shoes: 0 })
@@ -97,6 +98,9 @@ export function FollowingCharacterWorld({
   const stepsRef = useRef(new Map())
   const worldRef = useRef(null)
   const navigationRef = useRef(null)
+  // where the visitor has moved the view while aiming a proof shot (lib/room-look.mjs); nowhere: the camera is its own.
+  // (kept apart from the walking below, which starts over whenever the matches in the house change)
+  const lookRef = useRef(null)
 
   activeCharacterRef.current = activeCharacterId
 
@@ -176,12 +180,25 @@ export function FollowingCharacterWorld({
       // (a match that has left the house is not followed)
       const activeId = characterIds.includes(activeCharacterRef.current) ? activeCharacterRef.current : null
       const activeState = activeId ? motionStatesRef.current.get(activeId) : null
-      const cameraTarget = activeState ?? map.overviewFocus ?? OVERVIEW_CAMERA_FOCUS
+      const ownTarget = activeState ?? map.overviewFocus ?? OVERVIEW_CAMERA_FOCUS
       // the zoom the keys ask for is reached smoothly, not in one jump
       const wanted = getRoomZoom()
       zoomNow += (wanted - zoomNow) * (1 - Math.exp(-deltaSeconds / 0.1))
       if (Math.abs(wanted - zoomNow) < 0.0005) zoomNow = wanted
-      applyCamera(cameraWorld, viewport, cameraTarget, map, zoomNow)
+      const asked = takeRoomLook()
+      if (asked.released) lookRef.current = null
+      if (asked.dx || asked.dy) {
+        // (from where the view is now)
+        const from = lookRef.current ?? { x: Number(cameraWorld.dataset.viewX ?? ownTarget.x), y: Number(cameraWorld.dataset.viewY ?? ownTarget.y) }
+        lookRef.current = movedLook(
+          from,
+          asked,
+          { width: cameraWorld.clientWidth * zoomNow, height: cameraWorld.clientHeight * zoomNow },
+          { width: viewport.clientWidth, height: viewport.clientHeight },
+          map
+        )
+      }
+      applyCamera(cameraWorld, viewport, lookRef.current ?? ownTarget, map, zoomNow)
       cameraWorld.dataset.cameraMode = activeState ? 'following' : 'living-room'
       // where the followed match stands, in cells of the map, for what depends on the room it is in (RoomSounds)
       if (activeState) {
