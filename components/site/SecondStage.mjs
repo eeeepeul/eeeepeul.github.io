@@ -9,14 +9,14 @@ import { StageToolBar } from './StageToolBar.mjs'
 
 // The frame of the second pages (second/ and second/custom/): a fixed-proportion stage of 2000 x 1125, as the
 // supplied layout, fitted to the window and kept in its proportion (the room, the right panel and the rest
-// grow and shrink together). The room, the page links, the house button, the drawing pad and the right panel are
+// grow and shrink together). The room, the page links, the back key, the drawing pad and the right panel are
 // the ones the page always had, in the same places of the room; here they only take the new proportions.
 // The page stands on the home page's dark ground. The bar along the top is empty (only the ground, with no number); the
 // bar along the bottom is the status bar (StageRoomStatus).
 export const SECOND_STAGE = { width: 2000, height: 1125 }
 
 // the boxes, in stage pixels: [class, left, top, width, height, number]. Each shows its number so it can be talked
-// about: 1 top bar, 2 calendar, 3 tools (the map's tool bar with the house under it, 259 high at its width of 52), 4-1 and 4-2 the panels (the upper two thirds and the lower third), 5 satellite,
+// about: 1 top bar, 2 calendar, 3 tools (the map's tool bar with the back key under it, 259 high at its width of 52), 4-1 and 4-2 the panels (the upper two thirds and the lower third), 5 satellite,
 // 6 the turning house of red particles (StageModel), 7 bottom bar. The calendar (2) ends where its last row of days ends (329 high); the space that was left
 // under it belongs to the panels (4), which now start there and run down to the satellite bar (537 high in all).
 export const SECOND_STAGE_BOXES = [
@@ -30,7 +30,7 @@ export const SECOND_STAGE_BOXES = [
   ['status-bar', 178, 1100, 1412, 25, '7'],
 ]
 
-export function SecondStage({ children, houseHref, houseLabel }) {
+export function SecondStage({ children, houseHref }) {
   const [scale, setScale] = useState(null)
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function SecondStage({ children, houseHref, houseLabel }) {
           name === 'calendar'
             ? createElement(StageCalendar)
             : name === 'tools'
-            ? createElement(StageToolBar, { houseHref, houseLabel })
+            ? createElement(StageToolBar, { backHref: houseHref })
             : name === 'small-map'
             ? createElement(StageModel)
             : name === 'panels-lower'

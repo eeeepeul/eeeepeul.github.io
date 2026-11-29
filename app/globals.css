@@ -6145,7 +6145,7 @@ html[data-force-landscape] .stage {
 }
 
 /* ---- box 3: the tool bar of the map (supplied picture: the bar is 73 x 296 there, with one more place under the keys for
-   the house, 363 high; made to fit the box's width of 52) ---- */
+   the back key, 363 high; made to fit the box's width of 52) ---- */
 .second-stage__box--tools {
   display: block;
   overflow: visible;
@@ -6263,27 +6263,10 @@ html[data-force-landscape] .stage {
   height: 38px;
 }
 
-/* the house: no box, in a place of its own under the keys */
-.stage-tools__house {
-  position: absolute;
-  left: 2px;
+/* the back key, under the others and made as they are; it is a link, so it shows the pointer's hand */
+.stage-tools__tool--back {
   top: 290px;
-  display: grid;
-  place-items: center;
-  width: 63px;
-  height: 62px;
-}
-
-.stage-tools__house .house-mark {
-  display: block;
-  width: 51px;
-  transform: rotate(90deg);
-  transform-origin: center;
-}
-
-.stage-tools__house .house-mark svg {
-  display: block;
-  width: 51px;
+  cursor: pointer;
 }
 
 /* ---- the room of the second pages: the house picture as the ground ---- */

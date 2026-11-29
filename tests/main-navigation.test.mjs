@@ -45,16 +45,16 @@ test('renders the second page with six NPCs and a character-add control', async 
   assert.match(html, /aria-label="화면 확대"/)
   assert.match(html, /class="house-interior-world"/)
   assert.match(html, /class="house-interior-tilemap"/)
-  // the house is the last key of the tool bar in box 3 (no box round it), not a button of its own in the room's corner
+  // the way back is the last key of the tool bar in box 3, not a button of its own in the room's corner
   assert.doesNotMatch(html, /class="house-link"/)
   // the right panel stays open: no button folds it away or brings it back
   assert.doesNotMatch(html, /sidebar-close-button|sidebar-menu-trigger|sidebar-backdrop/)
-  // the tool bar has three keys (the last is the info key) and the house, with no box, under them
-  assert.equal((html.match(/class="stage-tools__tool stage-tools__tool--/g) || []).length, 3)
-  assert.match(html, /stage-tools__tool--three" aria-label="정보와 범례"[^>]*>.*<a class="stage-tools__house"/)
+  // the tool bar has four keys: three tools, and under them the back key to the main page
+  assert.equal((html.match(/class="stage-tools__tool stage-tools__tool--/g) || []).length, 4)
+  assert.match(html, /stage-tools__tool--three" aria-label="정보와 범례"[^>]*>.*<a class="stage-tools__tool stage-tools__tool--back"/)
   assert.match(
     html,
-    /<nav class="stage-tools" aria-label="도구">.*<a class="stage-tools__house" href="\/" aria-label="메인 화면으로 이동"[^>]*>.*<\/a><\/nav>/
+    /<nav class="stage-tools" aria-label="도구">.*<a class="stage-tools__tool stage-tools__tool--back" href="\/" aria-label="뒤로가기"[^>]*>.*<\/a><\/nav>/
   )
   // the right panel is the character-custom sidebar on this page too (it is on both pages, so nothing disappears)
   assert.match(html, /<aside[^>]*class="color-panel sidebar-panel landing-panel is-fixed"[^>]*>.*class="[^"]*pixel-custom-sidebar[^"]*".*<img class="sidebar-footer-mark"[^>]*alt="".*<\/aside>/)
