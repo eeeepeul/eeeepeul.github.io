@@ -381,7 +381,7 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-character {
-  transform: translate(-50%, -50%) scale(1.9);
+  transform: translate(-50%, -50%) scale(1.3);
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-tool-stack {
@@ -486,3 +486,31 @@
   color: #a9ab9c; /* dimmer than the pale lettering, still readable on black */
   background: var(--strip);
 }
+
+/* the choices are squares: a row of four in larger ones, a row of five in smaller, each row as wide as the panel */
+.second-stage .pixel-custom-sidebar .pixel-custom-swatches,
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch-track {
+  height: auto;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch,
+.second-stage .pixel-custom-sidebar .pixel-shoe-swatch {
+  align-self: flex-start;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-flame-shape {
+  max-width: 82%;
+  max-height: 50px;
+  min-height: 0;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-expression-shape {
+  max-height: 46px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-expression-shape.pixel-expression-shape-compact {
+  max-height: 40px;
+}
+

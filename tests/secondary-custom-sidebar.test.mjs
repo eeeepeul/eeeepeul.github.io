@@ -67,12 +67,8 @@ test('restores the previous character customization sidebar sections', () => {
   assert.equal((html.match(/class="pixel-custom-swatch pixel-shoe-swatch/g) ?? []).length, 4)
   assert.equal((html.match(/class="pixel-custom-swatch pixel-flame-swatch/g) ?? []).length, 5)
   assert.equal((html.match(/src="\/media\/match\/flame-[0-4]-close\.png"/g) ?? []).length, 5)
-  // four are in sight: the rows with five, the faces and the flame shapes, have arrows to turn to the fifth
-  assert.equal((html.match(/class="pixel-custom-row-arrows"/g) ?? []).length, 2)
-  for (const label of ['표정', '불 형태']) {
-    assert.match(html, new RegExp(`aria-label="${label} 이전 항목" disabled=""`))
-    assert.match(html, new RegExp(`aria-label="${label} 다음 항목">›`))
-  }
+  // every row shows all its choices, so none has arrows
+  assert.equal((html.match(/class="pixel-custom-row-arrows"/g) ?? []).length, 0)
   assert.match(html, /class="custom-sidebar-input[^\"]*pixel-sidebar-input[^\"]*"/)
 })
 
@@ -115,30 +111,31 @@ test('fits every flame shape inside its swatch without clipping the source artwo
   assert.match(GLOBAL_STYLES, /\.pixel-flame-shape\s*\{[^}]*max-height:\s*42px/s)
 })
 
-test('a row shows four choices, and the arrow turns to the fifth face or flame shape', () => {
+test('a row of five or of four shows all its choices at once, each an equal share of the row', () => {
   assert.deepEqual(getCustomRowLayout(5, 0), {
     firstItemIndex: 0,
     trackWidth: '100%',
     trackOffset: '0%',
-    swatchBasis: 'calc((100% - 9px) / 4)',
+    swatchBasis: 'calc((100% - 12px) / 5)',
   })
-  assert.deepEqual(getCustomRowLayout(5, 1), {
-    firstItemIndex: 1,
-    trackWidth: '100%',
-    trackOffset: 'calc(-25% - 0.75px)',
-    swatchBasis: 'calc((100% - 9px) / 4)',
-  })
-  // a row of four has nothing to turn to
+  assert.equal(getCustomRowLayout(4, 0).swatchBasis, 'calc((100% - 9px) / 4)')
+  // neither has anything to turn to
+  assert.equal(getCustomRowLayout(5, 1).trackOffset, '0%')
   assert.equal(getCustomRowLayout(4, 1).trackOffset, '0%')
 })
 
 test('pages a longer row by one full card-and-gap step per hidden card', () => {
-  assert.deepEqual(getCustomRowLayout(8, 1), {
-    firstItemIndex: 4,
+  assert.deepEqual(getCustomRowLayout(10, 1), {
+    firstItemIndex: 5,
     trackWidth: '100%',
     trackOffset: 'calc(-100% - 3px)',
-    swatchBasis: 'calc((100% - 9px) / 4)',
+    swatchBasis: 'calc((100% - 12px) / 5)',
   })
+})
+
+test('the choices of the second pages are squares', () => {
+  const skin = readFileSync(new URL('../app/custom-sidebar-skin.css', import.meta.url), 'utf8')
+  assert.match(skin, /\.second-stage \.pixel-custom-sidebar \.pixel-shoe-swatch \{[^}]*height:\s*auto;[^}]*aspect-ratio:\s*1 \/ 1;/s)
 })
 
 test('keeps the input button out of the scrollable swatch rows', () => {

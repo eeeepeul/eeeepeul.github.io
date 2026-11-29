@@ -21,7 +21,7 @@ const SPOTS = [
   { id: 'spot-04', label: 'spot 04', tone: '#d7d7d7', union: 'union-four' },
 ]
 
-const CUSTOM_PAGE_SIZE = 4 // four choices in sight; a row with more has arrows to turn to the rest
+const CUSTOM_PAGE_SIZE = 5 // five in sight, so every row shows all its choices; a longer row would turn by arrows
 const SWATCH_GAP = 3 // px; the same as the gap of .pixel-custom-swatch-track
 const CUSTOM_SECTIONS = [
   { key: 'match-color', label: '성냥색', itemCount: 4 },
