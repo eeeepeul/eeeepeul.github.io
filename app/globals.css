@@ -4601,7 +4601,7 @@ button:focus-visible,
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 128 / 325;
+  aspect-ratio: 128 / 339;
 }
 
 .match-figure picture {
@@ -4623,7 +4623,7 @@ button:focus-visible,
 /* the head and flame close up in the corner square */
 .pixel-sidebar-avatar-small > .match-figure {
   position: absolute;
-  top: 1px;
+  top: -5px;
   left: 50%;
   width: 54px;
   transform: translateX(-52%);
@@ -4687,7 +4687,7 @@ button:focus-visible,
   position: absolute;
   left: 50%;
   display: block;
-  aspect-ratio: 128 / 325;
+  aspect-ratio: 128 / 339;
 }
 
 /* (the match inside that head is a span, which the squares' own rule for spans must not dress) */

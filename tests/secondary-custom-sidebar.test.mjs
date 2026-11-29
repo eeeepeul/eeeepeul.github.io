@@ -59,16 +59,20 @@ test('restores the previous character customization sidebar sections', () => {
   assert.match(html, /aria-label="오늘 어떤가요"/)
   assert.match(html, /class="pixel-sidebar-avatar-small"/)
   assert.match(html, /data-custom-label="성냥색" data-item-count="4"/)
-  assert.match(html, /data-custom-label="표정" data-item-count="4"/)
+  assert.match(html, /data-custom-label="표정" data-item-count="5"/)
   assert.match(html, /data-custom-label="불 색" data-item-count="4"/)
-  assert.match(html, /data-custom-label="불 형태" data-item-count="4"/)
+  assert.match(html, /data-custom-label="불 형태" data-item-count="5"/)
   assert.match(html, /data-custom-label="신발" data-item-count="4"/)
   assert.equal((html.match(/class="pixel-custom-row"/g) ?? []).length, 5)
   assert.equal((html.match(/class="pixel-custom-swatch pixel-shoe-swatch/g) ?? []).length, 4)
-  assert.equal((html.match(/class="pixel-custom-swatch pixel-flame-swatch/g) ?? []).length, 4)
-  assert.equal((html.match(/src="\/media\/match\/flame-[0-3]-close\.png"/g) ?? []).length, 4)
-  // four of each fit side by side: no row is paged
-  assert.doesNotMatch(html, /pixel-custom-row-arrows/)
+  assert.equal((html.match(/class="pixel-custom-swatch pixel-flame-swatch/g) ?? []).length, 5)
+  assert.equal((html.match(/src="\/media\/match\/flame-[0-4]-close\.png"/g) ?? []).length, 5)
+  // four are in sight: the rows with five, the faces and the flame shapes, have arrows to turn to the fifth
+  assert.equal((html.match(/class="pixel-custom-row-arrows"/g) ?? []).length, 2)
+  for (const label of ['표정', '불 형태']) {
+    assert.match(html, new RegExp(`aria-label="${label} 이전 항목" disabled=""`))
+    assert.match(html, new RegExp(`aria-label="${label} 다음 항목">›`))
+  }
   assert.match(html, /class="custom-sidebar-input[^\"]*pixel-sidebar-input[^\"]*"/)
 })
 
@@ -111,27 +115,29 @@ test('fits every flame shape inside its swatch without clipping the source artwo
   assert.match(GLOBAL_STYLES, /\.pixel-flame-shape\s*\{[^}]*max-height:\s*42px/s)
 })
 
-test('a row shows up to six choices, so the five flame shapes and the six expressions stand in one row each', () => {
+test('a row shows four choices, and the arrow turns to the fifth face or flame shape', () => {
+  assert.deepEqual(getCustomRowLayout(5, 0), {
+    firstItemIndex: 0,
+    trackWidth: '100%',
+    trackOffset: '0%',
+    swatchBasis: 'calc((100% - 9px) / 4)',
+  })
   assert.deepEqual(getCustomRowLayout(5, 1), {
-    firstItemIndex: 0,
+    firstItemIndex: 1,
     trackWidth: '100%',
-    trackOffset: '0%',
-    swatchBasis: 'calc((100% - 12px) / 5)',
+    trackOffset: 'calc(-25% - 0.75px)',
+    swatchBasis: 'calc((100% - 9px) / 4)',
   })
-  assert.deepEqual(getCustomRowLayout(6, 1), {
-    firstItemIndex: 0,
-    trackWidth: '100%',
-    trackOffset: '0%',
-    swatchBasis: 'calc((100% - 15px) / 6)',
-  })
+  // a row of four has nothing to turn to
+  assert.equal(getCustomRowLayout(4, 1).trackOffset, '0%')
 })
 
 test('pages a longer row by one full card-and-gap step per hidden card', () => {
   assert.deepEqual(getCustomRowLayout(8, 1), {
-    firstItemIndex: 2,
+    firstItemIndex: 4,
     trackWidth: '100%',
-    trackOffset: `calc(-${(2 / 6) * 100}% - 1px)`,
-    swatchBasis: 'calc((100% - 15px) / 6)',
+    trackOffset: 'calc(-100% - 3px)',
+    swatchBasis: 'calc((100% - 9px) / 4)',
   })
 })
 
@@ -155,8 +161,8 @@ test('each choice that is a drawing shows the new drawing, in order, and every s
   const html = renderToStaticMarkup(createElement(CustomSidebarContent))
   const sources = (className) => [...html.matchAll(new RegExp(`class="${className}" src="([^"]+)"`, 'g'))].map(([, src]) => src)
 
-  for (const [className, part] of [['pixel-expression-shape', 'face'], ['pixel-flame-shape', 'flame'], ['pixel-shoe-shape', 'shoe']]) {
-    assert.deepEqual(sources(className), [0, 1, 2, 3].map((i) => `/media/match/${part}-${i}-close.png`))
+  for (const [className, part, count] of [['pixel-expression-shape', 'face', 5], ['pixel-flame-shape', 'flame', 5], ['pixel-shoe-shape', 'shoe', 4]]) {
+    assert.deepEqual(sources(className), Array.from({ length: count }, (_, i) => `/media/match/${part}-${i}-close.png`))
   }
   for (const tone of ['#FBFBE9', '#EEEFBC', '#B2B373', '#B4B698']) assert.match(html, new RegExp(`--match-tone:${tone}`))
 })

@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { STICK_SRC, choiceOf, faceSrc, flameSrc, headSrc, shoeSrc } from '../../lib/match-parts.mjs'
+import { FACE_CHOICES, FLAME_CHOICES, STICK_SRC, choiceOf, faceSrc, flameSrc, headSrc, shoeSrc } from '../../lib/match-parts.mjs'
 
 const layer = (name, src, extra = {}) =>
   createElement('img', { key: name, className: `match-figure__part match-figure__part--${name}`, src, alt: '', draggable: false, ...extra })
@@ -18,8 +18,8 @@ const movingLayer = (name, moving, still) =>
 // Its face and flame move, on the map and in the sidebar's preview alike.
 export function MatchFigure({ customization = {}, ...rest }) {
   const head = choiceOf(customization['match-color']) ?? 0
-  const face = choiceOf(customization.expression)
-  const shape = choiceOf(customization['flame-shape'])
+  const face = choiceOf(customization.expression, FACE_CHOICES)
+  const shape = choiceOf(customization['flame-shape'], FLAME_CHOICES)
   const colour = choiceOf(customization['flame-color']) ?? 0
   const shoe = choiceOf(customization.shoes)
 

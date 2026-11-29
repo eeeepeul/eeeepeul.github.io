@@ -19,8 +19,8 @@ const GROUND = [49, 49, 49] // the grey the still drawings lie on
 const HEADS = [{ file: 'IMG_3148.PNG', place: 0 }, { file: 'IMG_3149.PNG', place: 1 }, { file: 'IMG_3150.PNG', place: 3 }, { file: 'IMG_3151.PNG', place: 2 }]
 const SHOES = [{ file: 'IMG_3147.PNG' }, { file: 'IMG_3145.PNG' }, { file: 'IMG_3144.PNG' }, { file: 'IMG_3146.PNG' }]
 const STICK = { file: 'IMG_3143.PNG', place: 3 }
-const FLAMES = [{ file: 'IMG_3141.GIF', place: 3 }, { file: 'IMG_3134.GIF', place: 1 }, { file: 'IMG_3135.GIF', place: 0 }, { file: 'IMG_3139.GIF', place: 2 }]
-const FACES = [{ file: 'IMG_3140.GIF', place: 2 }, { file: 'IMG_3138.GIF', place: 1 }, { file: 'IMG_3137.GIF', place: 0 }, { file: 'IMG_3142.GIF', place: 3 }]
+const FLAMES = [{ file: 'IMG_3141.GIF', place: 3 }, { file: 'IMG_3134.GIF', place: 1 }, { file: 'IMG_3135.GIF', place: 0 }, { file: 'IMG_3139.GIF', place: 2 }, { file: 'flame-scribble.gif', place: 3 }]
+const FACES = [{ file: 'IMG_3140.GIF', place: 2 }, { file: 'IMG_3138.GIF', place: 1 }, { file: 'IMG_3137.GIF', place: 0 }, { file: 'IMG_3142.GIF', place: 3 }, { file: 'face-brows.gif', place: 3 }]
 const SWATCH_GREY = '#a6a698'
 
 const rgbOf = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))

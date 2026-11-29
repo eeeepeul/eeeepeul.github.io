@@ -3,7 +3,7 @@
 import { getRoomZoom } from '../../lib/room-zoom.mjs'
 import { createElement, useEffect, useRef } from 'react'
 import { MATCH_FRAME } from '../../lib/match-figure-frame.mjs'
-import { SHADOW_SRC, choiceOf, shoeSrc } from '../../lib/match-parts.mjs'
+import { FLAME_CHOICES, SHADOW_SRC, choiceOf, shoeSrc } from '../../lib/match-parts.mjs'
 import { MatchFigure } from './MatchFigure.mjs'
 import { HOUSE_INTERIOR_MAP } from '../../lib/house-interior-map.mjs'
 import {
@@ -209,7 +209,7 @@ export function FollowingCharacterWorld({
     characterIds.map((characterId) => {
       // (until its choices are known a match shows the first of each)
       const customization = characterCustomizations[characterId] ?? DEFAULT_LOOK
-      const shape = choiceOf(customization['flame-shape'])
+      const shape = choiceOf(customization['flame-shape'], FLAME_CHOICES)
       const shoe = choiceOf(customization.shoes)
 
       return createElement(

@@ -11,27 +11,38 @@ import { MatchFigure } from '../components/site/MatchFigure.mjs'
 import { CustomSidebarContent, PixelSidebarPreview } from '../components/site/CustomSidebarContent.mjs'
 import { MATCH_FRAME } from '../lib/match-figure-frame.mjs'
 import { FLAME_COLOR_TONES, MATCH_COLOR_TONES, SHOE_TONES } from '../lib/character-customization.mjs'
-import { CHOICES, choiceOf, faceCloseSrc, faceSrc, flameCloseSrc, flameSrc, headSrc, shoeCloseSrc, shoeSrc, SHADOW_SRC, STICK_SRC } from '../lib/match-parts.mjs'
+import { CHOICES, FACE_CHOICES, FLAME_CHOICES, choiceOf, faceCloseSrc, faceSrc, flameCloseSrc, flameSrc, headSrc, shoeCloseSrc, shoeSrc, SHADOW_SRC, STICK_SRC } from '../lib/match-parts.mjs'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const css = read('../app/globals.css')
 const file = (src) => fileURLToPath(new URL(`../public${src}`, import.meta.url))
-const four = Array.from({ length: CHOICES }, (_, i) => i)
-const wholeParts = [STICK_SRC, SHADOW_SRC, ...four.flatMap((i) => [headSrc(i), shoeSrc(i), faceSrc(i), faceSrc(i, true), ...four.flatMap((c) => [flameSrc(i, c), flameSrc(i, c, true)])])]
+const upTo = (count) => Array.from({ length: count }, (_, i) => i)
+const four = upTo(CHOICES)
+const faceChoices = upTo(FACE_CHOICES)
+const flameShapes = upTo(FLAME_CHOICES)
+const wholeParts = [
+  STICK_SRC,
+  SHADOW_SRC,
+  ...four.flatMap((i) => [headSrc(i), shoeSrc(i)]),
+  ...faceChoices.flatMap((i) => [faceSrc(i), faceSrc(i, true)]),
+  ...flameShapes.flatMap((i) => four.flatMap((c) => [flameSrc(i, c), flameSrc(i, c, true)])),
+]
 
 test('every part is there, each the size of one match, so they lie on one another', async () => {
-  assert.equal(CHOICES, 4)
+  assert.deepEqual([CHOICES, FACE_CHOICES, FLAME_CHOICES], [4, 5, 5])
   for (const src of wholeParts) {
     assert.ok(existsSync(file(src)), src)
     const { width, height, pageHeight } = await sharp(file(src), { animated: true }).metadata()
     assert.deepEqual([width, pageHeight ?? height], [MATCH_FRAME.width, MATCH_FRAME.height], src)
   }
-  for (const src of four.flatMap((i) => [faceCloseSrc(i), flameCloseSrc(i), shoeCloseSrc(i)])) assert.ok(existsSync(file(src)), src)
+  for (const src of [...faceChoices.map((i) => faceCloseSrc(i)), ...flameShapes.map((i) => flameCloseSrc(i)), ...four.map((i) => shoeCloseSrc(i))]) {
+    assert.ok(existsSync(file(src)), src)
+  }
   assert.match(css, new RegExp(`\\.match-figure\\s*\\{[^}]*aspect-ratio:\\s*${MATCH_FRAME.width} / ${MATCH_FRAME.height}`))
 })
 
 test('the faces and the flames move, round and round', async () => {
-  for (const i of four) {
+  for (const i of faceChoices) {
     for (const src of [faceSrc(i), flameSrc(i, 0)]) {
       const { pages, loop, delay } = await sharp(file(src), { animated: true }).metadata()
       assert.ok(pages > 1 && loop === 0 && delay.every((time) => time >= 100), `${src}: ${pages}`)
@@ -62,10 +73,10 @@ async function shots(path, painted) {
 }
 
 test('on the map they move as the supplied GIFs do: the same pictures for the same times', async () => {
-  const source = (name) => fileURLToPath(new URL(`../assets/match-parts/${name}.GIF`, import.meta.url))
+  const source = (name) => fileURLToPath(new URL(`../assets/match-parts/${name}`, import.meta.url))
   // which drawing each choice is (scripts/generate-match-parts.mjs)
-  const faces = ['IMG_3140', 'IMG_3138', 'IMG_3137', 'IMG_3142']
-  const flames = ['IMG_3141', 'IMG_3134', 'IMG_3135', 'IMG_3139']
+  const faces = ['IMG_3140.GIF', 'IMG_3138.GIF', 'IMG_3137.GIF', 'IMG_3142.GIF', 'face-brows.gif']
+  const flames = ['IMG_3141.GIF', 'IMG_3134.GIF', 'IMG_3135.GIF', 'IMG_3139.GIF', 'flame-scribble.gif']
   for (const [list, srcOf, painted] of [[faces, (i) => faceSrc(i), false], [flames, (i) => flameSrc(i, 0), true]]) {
     for (const [i, name] of list.entries()) {
       const [supplied, shown] = await Promise.all([shots(source(name), painted), shots(file(srcOf(i)), painted)])
@@ -88,7 +99,7 @@ test('the match moves on the map and in the sidebar’s preview alike; its choic
 
 test('a flame comes in each of the four colours', async () => {
   const wanted = ['375c4b', '5c300d', 'f7e97a', '9b939c']
-  for (const shape of four) {
+  for (const shape of flameShapes) {
     for (const [colour, hex] of wanted.entries()) {
       const { data } = await sharp(file(flameSrc(shape, colour, true))).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
       const seen = new Set()
@@ -107,16 +118,18 @@ test('the shoes stand at the foot of the match, where it stands on the floor', a
   }
 })
 
-test('a number stored when there were more faces and flames shows one of the four', () => {
-  assert.deepEqual([0, 3, 4, 5].map(choiceOf), [0, 3, 0, 1])
-  assert.deepEqual([undefined, null, -1, 1.5].map(choiceOf), [null, null, null, null])
+test('a number stored when there were more to choose from shows one of today’s', () => {
+  assert.deepEqual([0, 3, 4, 5].map((value) => choiceOf(value)), [0, 3, 0, 1])
+  assert.deepEqual([0, 4, 5].map((value) => choiceOf(value, FACE_CHOICES)), [0, 4, 0])
+  assert.deepEqual([0, 4].map((value) => choiceOf(value, FLAME_CHOICES)), [0, 4])
+  assert.deepEqual([undefined, null, -1, 1.5].map((value) => choiceOf(value)), [null, null, null, null])
 })
 
 test('a match is laid together back to front, and a part not chosen is left out', () => {
   const names = (customization) =>
     [...renderToStaticMarkup(createElement(MatchFigure, { customization })).matchAll(/match-figure__part--(\w+)" src="\/media\/match\/([^"]+)"/g)].map(([, name, src]) => `${name}:${src}`)
-  assert.deepEqual(names({ 'match-color': 2, expression: 4, 'flame-color': 1, 'flame-shape': 2, shoes: 3 }), [
-    'flame:flame-2-1.webp', 'stick:stick.png', 'head:head-2.png', 'face:face-0.webp', 'shoe:shoe-3.png',
+  assert.deepEqual(names({ 'match-color': 2, expression: 4, 'flame-color': 1, 'flame-shape': 4, shoes: 3 }), [
+    'flame:flame-4-1.webp', 'stick:stick.png', 'head:head-2.png', 'face:face-4.webp', 'shoe:shoe-3.png',
   ])
   assert.deepEqual(names({}), ['stick:stick.png', 'head:head-0.png'])
   const html = renderToStaticMarkup(createElement(MatchFigure, { customization: { expression: 1, 'flame-shape': 0 } }))

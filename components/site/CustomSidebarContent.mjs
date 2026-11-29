@@ -10,7 +10,7 @@ import {
 import { assetPath } from '../../lib/asset-path.mjs'
 import { FLAME_COLOR_TONES, MATCH_COLOR_TONES } from '../../lib/character-customization.mjs'
 import { MATCH_FRAME } from '../../lib/match-figure-frame.mjs'
-import { CHOICES, choiceOf, faceCloseSrc, flameCloseSrc, shoeCloseSrc } from '../../lib/match-parts.mjs'
+import { CHOICES, FACE_CHOICES, FLAME_CHOICES, choiceOf, faceCloseSrc, flameCloseSrc, shoeCloseSrc } from '../../lib/match-parts.mjs'
 import { MatchFigure } from './MatchFigure.mjs'
 import { FOUL_NOTICE, THOUGHT_LENGTH, cleanThought, readMyThought, saveMyThought, subscribeMyThought } from '../../lib/match-thoughts.mjs'
 
@@ -21,12 +21,12 @@ const SPOTS = [
   { id: 'spot-04', label: 'spot 04', tone: '#d7d7d7', union: 'union-four' },
 ]
 
-const CUSTOM_PAGE_SIZE = 6 // six choices to a row: every row shows all it has, with nothing to page through
+const CUSTOM_PAGE_SIZE = 4 // four choices in sight; a row with more has arrows to turn to the rest
 const SWATCH_GAP = 3 // px; the same as the gap of .pixel-custom-swatch-track
 const CUSTOM_SECTIONS = [
   { key: 'match-color', label: '성냥색', itemCount: 4 },
-  { key: 'expression', label: '표정', itemCount: CHOICES },
-  { key: 'flame-shape', label: '불 형태', itemCount: CHOICES },
+  { key: 'expression', label: '표정', itemCount: FACE_CHOICES },
+  { key: 'flame-shape', label: '불 형태', itemCount: FLAME_CHOICES },
   { key: 'flame-color', label: '불 색', itemCount: 4 },
   { key: 'shoes', label: '신발', itemCount: 4 },
 ]
@@ -293,7 +293,7 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
     shoes: shoeIndex,
   }
   const head = choiceOf(matchColorIndex) ?? 0
-  const face = choiceOf(expressionIndex) ?? 0
+  const face = choiceOf(expressionIndex, FACE_CHOICES) ?? 0
   const shoe = choiceOf(shoeIndex) ?? 0
   const matchTone = MATCH_COLOR_TONES[head]
   const flameTone = FLAME_COLOR_TONES[choiceOf(flameColorIndex) ?? 0]
