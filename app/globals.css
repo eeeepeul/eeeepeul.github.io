@@ -6115,31 +6115,25 @@ html[data-force-landscape] .stage {
   background: var(--field);
 }
 
-/* a day: its figure, and from the bottom as far as --fill (0 to 1) the barcode of the day's visits stacked upward, in
-   the record's black bars and pale blocks; the bars may hide the figure */
+/* a day: its figure at the top, and under it a solid black rectangle standing on the square's lower edge, as high as
+   --fill (0 to 1) of the room the figure leaves */
 .stage-calendar__day {
   position: relative;
   display: grid;
-  place-items: center;
+  align-content: start;
+  justify-items: center;
+  padding-top: 6px;
   overflow: hidden;
 }
 
-.stage-calendar__code {
+.stage-calendar__day::before {
+  content: '';
   position: absolute;
-  left: 6px;
-  bottom: 2px;
-  display: block;
-  width: calc(100% - 12px);
-  height: calc(var(--fill, 0) * 100% - 4px);
-  fill: var(--ink);
-}
-
-.stage-calendar__code .stage-calendar__block {
-  fill: #aaa291;
-}
-
-.stage-calendar__day.is-full .stage-calendar__code {
-  height: calc(100% - 4px);
+  right: 7px;
+  bottom: 4px;
+  left: 7px;
+  height: calc((100% - 46px) * var(--fill, 0));
+  background: var(--ink);
 }
 
 .stage-calendar__number {

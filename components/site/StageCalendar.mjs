@@ -2,15 +2,14 @@
 
 import { createElement, useEffect, useRef, useState } from 'react'
 import { getDayFills } from '../../lib/calendar-visitors.mjs'
-import { STACK_LAYERS, dayBounds, dayStack, monthVisitCounts, visitsOfDay } from '../../lib/visit-record.mjs'
+import { monthVisitCounts } from '../../lib/visit-record.mjs'
 import { useSharedVisits } from './useSharedVisits.mjs'
 
 // Box 2 of the second pages, in the look of the classic Windows date picker (supplied picture), in the colours of the
 // main screen: a month box (the month in plain ink, with its drop-down key that opens the list of the twelve months) and
 // a year box (with its two small keys, one year up and one year down), under them a field with the days in five
-// columns. Each day's square is filled from the bottom as far as that day's visitors reach (lib/calendar-visitors.mjs),
-// with bars stacked upward for the times they came, a barcode like the home page's visitor record (dayStack,
-// lib/visit-record.mjs).
+// columns. Under each day's figure stands a solid black rectangle, as high as that day's visitors reach
+// (lib/calendar-visitors.mjs).
 // It is drawn 344 x 636 and made to fit its box (see .stage-calendar in globals.css).
 // A day's visitors are the real visits together with a made-up crowd (lib/visit-record.mjs), the same number the home
 // page's visitor record shows for that day; days to come are empty. It opens on the present month.
@@ -21,21 +20,6 @@ export const CALENDAR_START = { year: 2026, month: 10 }
 
 export function getDaysInMonth(year, month) {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
-}
-
-// the barcode of one day's visits, stacked as high as the square is filled (so the bars keep one spacing in every
-// square), with a pale block behind the layers where many came
-function DayCode({ times, year, month, day, fill }) {
-  const [start, end] = dayBounds(year, month, day)
-  const bars = dayStack(times, start, end, Math.max(2, Math.round(fill * STACK_LAYERS)))
-  return createElement(
-    'svg',
-    { className: 'stage-calendar__code', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
-    bars
-      .filter((bar) => bar.busy)
-      .map((bar) => createElement('rect', { key: `block-${bar.from}`, className: 'stage-calendar__block', x: 0, y: bar.from, width: 100, height: bar.to - bar.from })),
-    bars.map((bar) => createElement('rect', { key: `bar-${bar.from}`, x: 0, y: bar.y, width: 100, height: bar.height }))
-  )
 }
 
 export function StageCalendar() {
@@ -165,8 +149,7 @@ export function StageCalendar() {
             style: { '--fill': fill },
             'aria-label': `${day}일, 방문자 ${count}명`,
           },
-          createElement('span', { className: 'stage-calendar__number', 'aria-hidden': 'true' }, day),
-          count ? createElement(DayCode, { times: visitsOfDay(realTimes, year, month, day, now), year, month, day, fill }) : null
+          createElement('span', { className: 'stage-calendar__number', 'aria-hidden': 'true' }, day)
         )
       })
     )
