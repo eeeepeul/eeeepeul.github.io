@@ -144,7 +144,8 @@ export function FollowingCharacterWorld({
         character.dataset.step = poseAt(beat, moving)
       })
 
-      const activeId = activeCharacterRef.current
+      // (a match that has left the house is not followed)
+      const activeId = characterIds.includes(activeCharacterRef.current) ? activeCharacterRef.current : null
       const activeState = activeId ? motionStatesRef.current.get(activeId) : null
       const cameraTarget = activeState ?? map.overviewFocus ?? OVERVIEW_CAMERA_FOCUS
       // the zoom the keys ask for is reached smoothly, not in one jump

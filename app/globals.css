@@ -4629,6 +4629,12 @@ button:focus-visible,
   color: #a1a1a1;
 }
 
+/* words that were not taken (lib/word-filter.mjs): the field says why, in red */
+.pixel-sidebar-question.is-refused input::placeholder,
+.welcome__field[aria-invalid='true']::placeholder {
+  color: #c0321a;
+}
+
 .pixel-sidebar-question button {
   display: block;
   padding: 0;

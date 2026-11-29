@@ -18,7 +18,7 @@ import {
   SHOE_TONES,
   SHOE_WIDTHS,
 } from '../../lib/character-customization.mjs'
-import { THOUGHT_LENGTH, cleanThought, saveMyThought } from '../../lib/match-thoughts.mjs'
+import { FOUL_NOTICE, THOUGHT_LENGTH, cleanThought, saveMyThought } from '../../lib/match-thoughts.mjs'
 
 const SPOTS = [
   { id: 'spot-01', label: 'spot 01', tone: '#282828', union: 'union-one' },
@@ -234,15 +234,20 @@ function PatternSetting({ label, value, max = 10 }) {
 // is taken when 완료 or Enter is pressed, or when the field is left (as when input is pressed).
 function ThoughtBox() {
   const fieldRef = useRef(null)
+  // words that were not taken are wiped from the field, which says why
+  const [refused, setRefused] = useState(false)
   const take = () => {
     const words = cleanThought(fieldRef.current?.value)
-    if (words) saveMyThought(words)
+    if (!words) return
+    const taken = saveMyThought(words)
+    if (!taken) fieldRef.current.value = ''
+    setRefused(!taken)
   }
 
   return createElement(
     'form',
     {
-      className: 'pixel-sidebar-question',
+      className: `pixel-sidebar-question${refused ? ' is-refused' : ''}`,
       onSubmit: (event) => {
         event.preventDefault()
         take()
@@ -252,8 +257,10 @@ function ThoughtBox() {
     createElement('input', {
       ref: fieldRef,
       type: 'text',
-      placeholder: "what's on your mind?",
+      placeholder: refused ? FOUL_NOTICE : "what's on your mind?",
       'aria-label': "what's on your mind?",
+      'aria-invalid': refused || undefined,
+      onChange: () => setRefused(false),
       autoComplete: 'off',
       maxLength: THOUGHT_LENGTH,
       onBlur: take,

@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, createElement, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { assetPath } from '../../lib/asset-path.mjs'
 import {
@@ -19,6 +19,7 @@ import {
   rememberMatchThought,
   subscribeMyThought,
 } from '../../lib/match-thoughts.mjs'
+import { capCharacters } from '../../lib/character-cap.mjs'
 import { DrawingPad } from './DrawingPad.mjs'
 import { CustomSidebarContent } from './CustomSidebarContent.mjs'
 import { HouseInteriorWorld } from './HouseInteriorWorld.mjs'
@@ -46,6 +47,8 @@ export function SecondaryLanding({ initialCustomView = false }) {
   const [activeCharacterId, setActiveCharacterId] = useState(null)
   const [characterIds, setCharacterIds] = useState(INITIAL_CHARACTER_IDS)
   const [characterCustomizations, setCharacterCustomizations] = useState({})
+  // the matches in the house: twelve at most, npcs leaving first (lib/character-cap.mjs)
+  const housedIds = useMemo(() => capCharacters(characterIds), [characterIds])
   // What was drawn and put on the match, worn by the characters this visitor added.
   const [characterAccessories, setCharacterAccessories] = useState({})
   // the words over the matches' heads (lib/match-thoughts.mjs)
@@ -217,7 +220,7 @@ export function SecondaryLanding({ initialCustomView = false }) {
       null,
       createElement(HouseInteriorWorld, {
         activeCharacterId,
-        characterIds,
+        characterIds: housedIds,
         characterCustomizations,
         characterAccessories,
         characterThoughts,

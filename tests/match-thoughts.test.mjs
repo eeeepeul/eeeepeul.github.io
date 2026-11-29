@@ -21,8 +21,9 @@ import {
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('the room’s own matches each draw one of the twelve lines, no two the same', () => {
-  assert.equal(NPC_THOUGHTS.length, 12)
+test('the room’s own matches each draw one of the lines, no two the same', () => {
+  assert.equal(NPC_THOUGHTS.length, 13)
+  assert.ok(NPC_THOUGHTS.includes('이거 뭐임 귀엽다'))
   assert.ok(NPC_THOUGHTS.includes('택배 뜯음. 택배 또 시킴.') && NPC_THOUGHTS.includes('아 맞다 빨래'))
   const ids = ['npc-1', 'npc-2', 'npc-3', 'npc-4', 'npc-5', 'npc-6']
   for (const random of [() => 0, () => 0.999999, Math.random]) {
