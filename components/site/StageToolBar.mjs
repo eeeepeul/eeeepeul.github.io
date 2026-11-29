@@ -4,10 +4,11 @@ import { createElement, useEffect, useState } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
 
 // Box 3 of the second pages: the tool bar of the map, as in the supplied picture: a dark head with its fold box, the
-// mooeemee mark, and the three keys (the first, the second, the info key), with the back key under them. It is drawn
+// mooeemee mark, and the three keys (the camera, the music and the info key), with the back key under them. It is drawn
 // 73 x 363 (the supplied bar, 296 high, and one more place for the back key) and made to fit its box (see .stage-tools in
-// globals.css). The back key is made as the others, with an arrow to the left: it goes back to the main page. The second key is the music key (it opens the CD Player window); the first and the info key do
-// nothing yet, but stay pressed in after a press until pressed again; the fold box only stands there for now.
+// globals.css). The camera key takes a proof shot of the room (StagePhoto) and the music key opens the CD Player window;
+// each shows pressed while its window is open. The info key does nothing yet, but stays pressed in after a press until
+// pressed again; the fold box only stands there for now. The back key, made as the others, goes back to the main page.
 function Icon({ children }) {
   return createElement(
     'svg',
@@ -26,9 +27,10 @@ function Icon({ children }) {
   )
 }
 
-const RESET = [
-  createElement('path', { key: 'a', d: 'M4.5 12a7.5 7.5 0 1 0 2.4-5.5' }),
-  createElement('path', { key: 'b', d: 'M4 4.5v4h4' }),
+// the camera key: a camera with its lens in the middle
+const CAMERA = [
+  createElement('path', { key: 'a', d: 'M3 8.5h4l1.8-2.5h6.4L17 8.5h4V19H3z' }),
+  createElement('circle', { key: 'b', cx: 12, cy: 13.5, r: 3.4 }),
 ]
 // the back key: an arrow to the left
 const BACK = [
@@ -53,6 +55,14 @@ export function StageToolBar({ backHref = '/', backLabel = '뒤로가기' }) {
     const onState = (event) => setMusicOpen(Boolean(event.detail && event.detail.open))
     window.addEventListener('stage:cd-player-state', onState)
     return () => window.removeEventListener('stage:cd-player-state', onState)
+  }, [])
+
+  // the camera key shows pressed while the proof shot's window is open (StagePhoto tells it)
+  const [photoOpen, setPhotoOpen] = useState(false)
+  useEffect(() => {
+    const onState = (event) => setPhotoOpen(Boolean(event.detail && event.detail.open))
+    window.addEventListener('stage:photo-state', onState)
+    return () => window.removeEventListener('stage:photo-state', onState)
   }, [])
 
   // the keys with nothing to open keep their own pressed state
@@ -82,8 +92,15 @@ export function StageToolBar({ backHref = '/', backLabel = '뒤로가기' }) {
     }),
     createElement(
       'button',
-      holdKey('one', '시점 초기화'),
-      createElement(Icon, null, RESET)
+      {
+        type: 'button',
+        className: `stage-tools__tool stage-tools__tool--one${photoOpen ? ' is-pressed' : ''}`,
+        'aria-label': '인증샷 찍기',
+        title: '인증샷 찍기',
+        'aria-pressed': photoOpen,
+        onClick: () => window.dispatchEvent(new CustomEvent('stage:take-photo')),
+      },
+      createElement(Icon, null, CAMERA)
     ),
     createElement(
       'button',

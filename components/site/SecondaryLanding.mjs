@@ -30,6 +30,7 @@ import { LandingFrame } from './LandingFrame.mjs'
 import { StageLoadingDialog } from './StageLoadingDialog.mjs'
 import { StageCdPlayer } from './StageCdPlayer.mjs'
 import { StagePaint } from './StagePaint.mjs'
+import { StagePhoto } from './StagePhoto.mjs'
 
 const INITIAL_CHARACTER_IDS = Array.from({ length: 6 }, (_, index) => `npc-${index + 1}`)
 const SHARED_CHARACTER_PREFIX = 'shared-character-'
@@ -240,6 +241,8 @@ export function SecondaryLanding({ initialCustomView = false }) {
       createElement(DrawingPad),
       createElement(StageCdPlayer),
       createElement(StagePaint),
+      // the proof shot's window, opened by the camera key of the tool bar
+      createElement(StagePhoto),
       createElement(StageLoadingDialog, { job: loadingJob, onComplete: completeLoading, onCancel: closeLoading })
     ),
     // the right bar is the same on both pages (the pad in box 4-1 is too), so nothing disappears between them

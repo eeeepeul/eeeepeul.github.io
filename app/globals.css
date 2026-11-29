@@ -5982,6 +5982,7 @@ html[data-force-landscape] .stage {
   cursor: default;
 }
 
+.stage-tools__tool--one,
 .stage-tools__tool--two {
   cursor: pointer;
 }
@@ -8011,4 +8012,120 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
 
 .cd-player .cd-player__disc {
   background: radial-gradient(circle, #151412 0 2px, #eceddf 3px 6px, #949684 7px 8px);
+}
+
+/* ---- the proof shot's window (StagePhoto), over the room in stage pixels, in the Paint window's look; a white flash as
+   the picture is taken ---- */
+.stage-photo {
+  position: absolute;
+  top: 24px;
+  right: 410px;
+  bottom: 25px;
+  left: 178px;
+  z-index: 58;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.stage-photo__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: stage-photo-flash 0.45s ease-out;
+}
+
+@keyframes stage-photo-flash {
+  0% {
+    opacity: 0.95;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.stage-photo__window {
+  position: relative;
+  box-sizing: border-box;
+  width: 860px;
+  padding: 3px;
+  color: #1b1b1a;
+  background: #d3d5c2;
+  border: 3px solid #1b1b1a;
+  box-shadow: 0 0 0 1px #151412, 6px 8px 0 rgba(0, 0, 0, 0.25);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+  pointer-events: auto;
+}
+
+.stage-photo__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 5px 0 12px;
+  color: #d3d5c2;
+  background: #1b1b1a;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stage-photo__picture {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  margin: 8px;
+  border: 1px solid #151412;
+}
+
+.stage-photo__failed {
+  margin: 0;
+  padding: 60px 20px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.stage-photo__keys {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 2px 8px 8px;
+}
+
+.stage-photo__x,
+.stage-photo__key {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  color: #1b1b1a;
+  background: #c0c2ae;
+  border: 1px solid #151412;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 #eceddf, inset -2px -2px 0 #949684;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.stage-photo__x {
+  width: 28px;
+  height: 26px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.stage-photo__key {
+  min-width: 128px;
+  height: 44px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.stage-photo__x:active,
+.stage-photo__key:active {
+  background: #a9ab98;
+  box-shadow: inset 2px 2px 0 #6f7165;
 }
