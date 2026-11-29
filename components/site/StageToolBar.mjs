@@ -8,7 +8,8 @@ import { brandMarkSvg } from '../../lib/brand-mark.mjs'
 // mooeemee mark, and the three keys (the first, the second, the info key), with the house under them. It is drawn 73 x 363
 // (the supplied bar, 296 high, and one more place for the house) and made to fit its box (see .stage-tools in globals.css).
 // The house is the 2D house of the page (the one that stood in the corner of the room), drawn with no box round it: it
-// goes to the main page. The second key is the music key (it opens the CD Player window); the first and the info key, and the fold box, only stand there for now.
+// goes to the main page. The second key is the music key (it opens the CD Player window); the first and the info key do
+// nothing yet, but stay pressed in after a press until pressed again; the fold box only stands there for now.
 function Icon({ children }) {
   return createElement(
     'svg',
@@ -51,6 +52,17 @@ export function StageToolBar({ houseHref = '/', houseLabel = '메인 화면으�
     return () => window.removeEventListener('stage:cd-player-state', onState)
   }, [])
 
+  // the keys with nothing to open keep their own pressed state
+  const [held, setHeld] = useState({})
+  const holdKey = (name, label) => ({
+    type: 'button',
+    className: `stage-tools__tool stage-tools__tool--${name}${held[name] ? ' is-pressed' : ''}`,
+    'aria-label': label,
+    title: label,
+    'aria-pressed': Boolean(held[name]),
+    onClick: () => setHeld((current) => ({ ...current, [name]: !current[name] })),
+  })
+
   return createElement(
     'nav',
     { className: 'stage-tools', 'aria-label': '도구' },
@@ -67,7 +79,7 @@ export function StageToolBar({ houseHref = '/', houseLabel = '메인 화면으�
     }),
     createElement(
       'button',
-      { type: 'button', className: 'stage-tools__tool stage-tools__tool--one', 'aria-label': '시점 초기화', title: '시점 초기화' },
+      holdKey('one', '시점 초기화'),
       createElement(Icon, null, RESET)
     ),
     createElement(
@@ -85,7 +97,7 @@ export function StageToolBar({ houseHref = '/', houseLabel = '메인 화면으�
     ),
     createElement(
       'button',
-      { type: 'button', className: 'stage-tools__tool stage-tools__tool--three', 'aria-label': '정보와 범례', title: '정보와 범례' },
+      holdKey('three', '정보와 범례'),
       createElement(Icon, null, INFO)
     ),
     createElement(
