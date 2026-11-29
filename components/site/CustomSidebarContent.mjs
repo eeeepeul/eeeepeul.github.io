@@ -597,16 +597,6 @@ export function CustomSidebarContent({ onInput }) {
   return createElement(
     'div',
     { className: 'figma-custom-sidebar pixel-custom-sidebar' },
-    createElement(
-      'div',
-      { className: 'pixel-sidebar-logo', 'aria-label': 'EPEUL' },
-      createElement('img', {
-        className: 'pixel-sidebar-logo-mark',
-        src: assetPath('media/custom-logo-rb.png'),
-        alt: '',
-        draggable: false,
-      })
-    ),
     createElement(PixelSidebarPreview, {
       matchColorIndex: selectedOptions['match-color'],
       expressionIndex: selectedOptions.expression,

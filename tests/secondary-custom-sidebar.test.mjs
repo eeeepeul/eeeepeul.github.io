@@ -52,8 +52,8 @@ test('restores the previous character customization sidebar sections', () => {
   const html = renderToStaticMarkup(createElement(CustomSidebarContent))
 
   assert.match(html, /class="figma-custom-sidebar pixel-custom-sidebar"/)
-  // the mark at the top is the supplied picture (a logo box), and the question has its finishing button
-  assert.match(html, /class="pixel-sidebar-logo-mark" src="\/media\/custom-logo-rb\.png"/)
+  // no logo stands at the top: the panel begins with the question, which has its finishing button
+  assert.doesNotMatch(html, /pixel-sidebar-logo|custom-logo-rb/)
   assert.match(html, /<input type="text" placeholder="what&#x27;s on your mind\?"/)
   assert.match(html, /aria-label="오늘 어떤가요"/)
   assert.match(html, /class="pixel-sidebar-avatar-small"/)

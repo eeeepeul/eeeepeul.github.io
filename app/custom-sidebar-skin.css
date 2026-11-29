@@ -286,7 +286,7 @@
 }
 
 /* ---- the panel of the second pages as a close-set grid (supplied picture): the home page's dark ground,
-   one-pixel black lines round every group and every choice, black title strips (the logo's bar among them) with pale
+   one-pixel black lines round every group and every choice, black title strips with pale
    lettering, and the home page's pale ground (#d3d5c2) for the groups and the character's box, with a deeper shade of
    it behind the choices. Drawn at the stage's own size (no longer drawn small and enlarged), so its lettering is the
    size of the home page's (11.6). */
@@ -319,21 +319,6 @@
   box-shadow: inset 0 0 0 1px #151412;
 }
 
-.second-stage .pixel-custom-sidebar .pixel-sidebar-logo {
-  flex: 0 0 40px;
-  height: 40px;
-  align-items: center;
-  padding: 0 3px;
-  background: var(--strip);
-  border: 1px solid var(--line);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
-}
-
-.second-stage .pixel-custom-sidebar .pixel-sidebar-logo-mark {
-  width: 56px;
-  height: 32px;
-}
-
 /* the character's box takes the height the rows below leave */
 .second-stage .pixel-custom-sidebar .pixel-sidebar-preview {
   flex: 1 1 300px;
@@ -354,11 +339,11 @@
   background: var(--light);
   border: 1px solid var(--line);
   box-shadow: none;
-  font-size: 11.6px;
+  font-size: 14px;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question input {
-  font-size: 11.6px;
+  font-size: 14px;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question input::placeholder {
@@ -371,7 +356,7 @@
   color: var(--pale);
   background: var(--strip);
   border: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-preview-frame {
