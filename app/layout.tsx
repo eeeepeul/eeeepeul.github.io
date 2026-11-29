@@ -12,7 +12,8 @@ import './max-ui.css'
 import './custom-sidebar-skin.css'
 
 export const metadata: Metadata = {
-  title: 'Pixel CCTV — if and only if',
+  // the words on the browser's tab: the same on every page
+  title: 'MIBALHWA HOUSE',
   description: '영상과 킥, 손끝이 함께 만드는 개인용 픽셀 CCTV 경험',
 }
 

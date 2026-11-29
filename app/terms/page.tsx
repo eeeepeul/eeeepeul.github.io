@@ -1,7 +1,4 @@
-import type { Metadata } from 'next'
 import { LegalPage } from '../../components/legal/LegalPage'
-
-export const metadata: Metadata = { title: '이용약관 — Pixel CCTV' }
 
 export default function TermsPage() {
   return (
