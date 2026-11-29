@@ -12,6 +12,8 @@ import './max-ui.css'
 import './custom-sidebar-skin.css'
 
 export const metadata: Metadata = {
+  // where the site is, so the picture of a shared link (app/opengraph-image.jpg) is given by its full address
+  metadataBase: new URL('https://eeeepeul.github.io'),
   // the words on the browser's tab: the same on every page
   title: 'MIBALHWA HOUSE',
   description: '영상과 킥, 손끝이 함께 만드는 개인용 픽셀 CCTV 경험',
