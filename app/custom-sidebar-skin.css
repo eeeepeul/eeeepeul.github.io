@@ -307,20 +307,23 @@
   box-shadow: inset 0 0 0 2px var(--red);
 }
 
-/* ---- the panel of the second pages as a close-set grid (supplied picture), in the home page's colours: its dark ground,
-   one-pixel black lines round every group and every choice, the brown title strips with cream lettering of the visitor
-   record's head, the pale ground of its bars behind the choices. Drawn at the stage's own size (no longer drawn small and
-   enlarged), so its lettering is the size of the home page's (11.6). */
+/* ---- the panel of the second pages as a close-set grid (supplied picture): the home page's dark ground,
+   one-pixel black lines round every group and every choice, black title strips (the logo's bar among them) with pale
+   lettering, and the home page's pale ground (#d3d5c2) for the groups and the character's box, with a deeper shade of
+   it behind the choices. Drawn at the stage's own size (no longer drawn small and enlarged), so its lettering is the
+   size of the home page's (11.6). */
 .second-stage .pixel-custom-sidebar {
   --k: 1;
   --ground: #1b1b1a;
-  --box: #c4bfae;
-  --light: #e3e3d8;
-  --strip: #5e4a42;
+  --group: #d3d5c2;
+  --box: #c0c2ae;
+  --light: #eceddf;
+  --strip: #1b1b1a;
   --line: #151412;
-  --pale: #eae2c4;
-  --accent: #967666;
-  --ink: #2b211d;
+  --pale: #d3d5c2;
+  --accent: #4a4b43;
+  --muted: #75766c;
+  --ink: #1b1b1a;
   width: 410px;
   height: 100%;
   padding: 3px;
@@ -340,9 +343,9 @@
   height: 40px;
   align-items: center;
   padding: 0 3px;
-  background: #d4cdbf;
+  background: var(--strip);
   border: 1px solid var(--line);
-  box-shadow: inset 1px 1px 0 var(--light);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-logo-mark {
@@ -358,7 +361,7 @@
   padding: 3px;
   gap: 3px;
   grid-template-rows: 26px minmax(0, 1fr);
-  background: #d4cdbf;
+  background: var(--group);
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 var(--light);
 }
@@ -367,7 +370,7 @@
   height: 26px;
   padding: 0 2px 0 7px;
   color: var(--ink);
-  background: var(--pale);
+  background: var(--light);
   border: 1px solid var(--line);
   box-shadow: none;
   font-size: 11.6px;
@@ -378,7 +381,7 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question input::placeholder {
-  color: #967666;
+  color: var(--muted);
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question i {
@@ -391,7 +394,7 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-preview-frame {
-  background: #d3d5c2; /* the home page's pale ground */
+  background: var(--group); /* the home page's pale ground */
   border: 1px solid var(--line);
   box-shadow: none;
 }
@@ -422,7 +425,7 @@
 .second-stage .pixel-custom-sidebar .pixel-custom-row {
   gap: 2px;
   padding: 2px;
-  background: #d4cdbf;
+  background: var(--group);
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 var(--light);
 }
@@ -472,6 +475,6 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input:disabled {
-  color: #967666;
+  color: #a9ab9c; /* dimmer than the pale lettering, still readable on black */
   background: var(--strip);
 }
