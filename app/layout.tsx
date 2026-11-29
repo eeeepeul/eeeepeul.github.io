@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { preload } from 'react-dom'
 import { assetPath } from '../lib/asset-path.mjs'
+import { RENDER_BUDGET_SCRIPT } from '../lib/render-budget.mjs'
 import { CompassCursor } from '../components/site/CompassCursor'
 import { NavigationBridge } from '../components/site/NavigationBridge'
 import { RotateNotice } from '../components/site/RotateNotice'
@@ -33,6 +34,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   PLANET_PICTURES.forEach((picture) => preload(assetPath(picture), { as: 'image' }))
   return (
     <html lang="ko">
+      <head>
+        {/* before the page's own code: large and fast screens are asked no more than a laptop (lib/render-budget.mjs) */}
+        <script dangerouslySetInnerHTML={{ __html: RENDER_BUDGET_SCRIPT }} />
+      </head>
       <body>
         <SharedVisitRecorder />
         <NavigationBridge />
