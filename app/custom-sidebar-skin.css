@@ -341,15 +341,15 @@
   min-height: 260px;
   padding: 3px;
   gap: 3px;
-  grid-template-rows: 26px minmax(0, 1fr);
+  grid-template-rows: 44px minmax(0, 1fr);
   background: var(--group);
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 var(--light);
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question {
-  height: 26px;
-  padding: 0 2px 0 7px;
+  height: 44px;
+  padding: 0 5px 0 10px;
   color: var(--ink);
   background: var(--light);
   border: 1px solid var(--line);
@@ -366,8 +366,8 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-question i {
-  width: 36px;
-  height: 20px;
+  width: 48px;
+  height: 32px;
   color: var(--pale);
   background: var(--strip);
   border: 1px solid var(--line);
