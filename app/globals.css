@@ -5483,6 +5483,13 @@ button:focus-visible,
   margin: 0;
 }
 
+/* the smaller line under it: the house is best seen on a computer */
+.rotate-notice .rotate-notice__pc {
+  margin-top: -6px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
 html[data-force-landscape],
 html[data-force-landscape] body {
   overflow: hidden;

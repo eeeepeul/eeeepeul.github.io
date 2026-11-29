@@ -54,6 +54,7 @@ export function RotateNotice() {
         <path d="M50 46v6h-6" />
       </svg>
       <p>화면을 가로로 돌려서 봐 주세요</p>
+      <p className="rotate-notice__pc">PC에서 접속하는 것을 권장합니다</p>
     </div>
   )
 }
