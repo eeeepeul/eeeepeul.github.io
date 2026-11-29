@@ -8100,8 +8100,10 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   left: 50%;
   margin: 0;
   padding: 6px 11px;
-  color: #1b1b1a;
-  background: #fff;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+  /* (so the white letters still read where the floor under them is pale) */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
   font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
   font-size: 15px;
   white-space: nowrap;
