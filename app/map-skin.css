@@ -4076,8 +4076,28 @@ body[data-map-info="open"] .figma-deep-zoom-legend {
   white-space: pre;
 }
 
-/* the policy links keep to the foot, under the last note */
+/* the policy links at the upper left, in line with the notes under them and in their greys */
 .stage .guide__legal {
-  bottom: calc(3 * var(--u));
+  top: calc(42 * var(--u));
+  right: auto;
+  bottom: auto;
+  left: calc(43 * var(--u));
+}
+
+.stage .guide__legal a {
+  color: #e4e4e4;
+  background: #494949;
+  border-color: #e4e4e2;
+  box-shadow: none;
+}
+
+.stage .guide__legal a:hover,
+.stage .guide__legal a:focus-visible {
+  background: #5c5c5c;
+  outline-color: #e4e4e2;
+}
+
+.stage .guide__legal a:active {
+  background: #3a3a3a;
 }
 
