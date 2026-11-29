@@ -6710,12 +6710,12 @@ body:has(.drawing-pad__canvas:hover) .compass-cursor-mark {
 /* ---- over the colour chooser's bars the pointer is a hand: open, and closed while pressed ---- */
 .compass-cursor-active .drawing-pad__bar,
 .compass-cursor-active .drawing-pad__bar::-webkit-slider-thumb {
-  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 16 16, grab !important;
+  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 11 11, grab !important;
 }
 
 .compass-cursor-active .drawing-pad__bar:active,
 .compass-cursor-active .drawing-pad__bar:active::-webkit-slider-thumb {
-  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 16 16, grabbing !important;
+  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 11 11, grabbing !important;
 }
 
 body:has(.drawing-pad__bar:hover) .compass-cursor-mark,
@@ -6727,12 +6727,12 @@ body:has(.drawing-pad__bar:active) .compass-cursor-mark {
    the same hand; the drawing board keeps its paintbrush ---- */
 .compass-cursor-active :is(.second-stage__box--calendar, .second-stage__box--tools, .second-stage__box--panels-upper, .second-stage__box--panels-lower, .second-stage__box--satellite, .second-stage__box--small-map, .drawing-pad),
 .compass-cursor-active :is(.second-stage__box--calendar, .second-stage__box--tools, .second-stage__box--panels-upper, .second-stage__box--panels-lower, .second-stage__box--satellite, .second-stage__box--small-map, .drawing-pad) *:not(.drawing-pad__canvas) {
-  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 16 16, grab !important;
+  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 11 11, grab !important;
 }
 
 .compass-cursor-active :is(.second-stage__box--calendar, .second-stage__box--tools, .second-stage__box--panels-upper, .second-stage__box--panels-lower, .second-stage__box--satellite, .second-stage__box--small-map, .drawing-pad):active,
 .compass-cursor-active :is(.second-stage__box--calendar, .second-stage__box--tools, .second-stage__box--panels-upper, .second-stage__box--panels-lower, .second-stage__box--satellite, .second-stage__box--small-map, .drawing-pad) *:not(.drawing-pad__canvas):active {
-  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 16 16, grabbing !important;
+  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 11 11, grabbing !important;
 }
 
 body:has(:is(.second-stage__box--calendar, .second-stage__box--tools, .second-stage__box--panels-upper, .second-stage__box--panels-lower, .second-stage__box--satellite, .second-stage__box--small-map, .drawing-pad):hover) .compass-cursor-mark {
@@ -7823,24 +7823,24 @@ body:has(:is(.second-stage__box--calendar, .second-stage__box--tools, .second-st
    over what is taken hold of (the title bars of the windows, the sliders) the open hand; while it is pressed or dragged the
    closed hand (the same hands as on the left bar); the drawing boards keep their own pointers ---- */
 .compass-cursor-active .second-stage :is(button, a[href], select, summary, label, [role='button'], [role='menuitem'], [role='option']):not(:disabled):not(.drawing-pad__canvas):not(.paint__canvas):not(.paint__grip) {
-  cursor: url('/media/cursor-arrow.svg') 6 4, pointer !important;
+  cursor: url('/media/cursor-arrow.svg') 4 3, pointer !important;
 }
 
 .compass-cursor-active .second-stage :is(.cd-player__title, .paint__title, .drawing-pad__bar, .paint__bar, .cd-player__slider, .paint__sheet),
 .compass-cursor-active .second-stage :is(.drawing-pad__bar, .paint__bar, .cd-player__slider)::-webkit-slider-thumb {
-  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 16 16, grab !important;
+  cursor: image-set(url('/media/hand-open.png') 1x, url('/media/hand-open@2x.png') 2x) 11 11, grab !important;
 }
 
 .compass-cursor-active .second-stage :is(button, a[href], select, summary, label, [role='button'], [role='menuitem'], [role='option']):not(:disabled):not(.drawing-pad__canvas):not(.paint__canvas):not(.paint__grip):active,
 .compass-cursor-active .second-stage :is(.cd-player__title, .paint__title, .drawing-pad__bar, .paint__bar, .cd-player__slider):active,
 .compass-cursor-active .second-stage :is(.drawing-pad__bar, .paint__bar, .cd-player__slider):active::-webkit-slider-thumb,
 .compass-cursor-active .second-stage .paint__sheet.is-grabbed {
-  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 16 16, grabbing !important;
+  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 11 11, grabbing !important;
 }
 
 /* the title bars hold their buttons: over a button it is the arrow, as above */
 .compass-cursor-active .second-stage :is(.cd-player__title, .paint__title) :is(button):not(:disabled) {
-  cursor: url('/media/cursor-arrow.svg') 6 4, pointer !important;
+  cursor: url('/media/cursor-arrow.svg') 4 3, pointer !important;
 }
 
 /* the compass mark steps aside wherever one of these pointers shows */
@@ -7858,7 +7858,7 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
 }
 
 .compass-cursor-active .second-stage .paint__sheet.is-grabbed .paint__canvas {
-  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 16 16, grabbing !important;
+  cursor: image-set(url('/media/hand-grab.png') 1x, url('/media/hand-grab@2x.png') 2x) 11 11, grabbing !important;
 }
 
 /* ---- the bars of the windows, as in the classic Windows windows (supplied picture): a dotted track, a raised block for the
