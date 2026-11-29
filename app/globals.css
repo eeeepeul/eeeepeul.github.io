@@ -6284,6 +6284,18 @@ html[data-force-landscape] .stage {
   user-select: none;
 }
 
+/* Under the picture the old drawn room (its poster, canvas and tile layers, on a pale ground) still stood, and where the
+   scaled view ends it showed through as a thin broken light line. Where the picture lies, they are not drawn, and the
+   grounds under it are the dark of the picture's outside. */
+.house-interior-tilemap:has(> .house-interior-map-picture) > :is(.house-interior-pixel-poster, .house-interior-pixel-canvas, .house-interior-map-layer, .house-interior-data-layer) {
+  visibility: hidden;
+}
+
+.house-interior-tilemap:has(> .house-interior-map-picture),
+.house-interior-world:has(.house-interior-map-picture) {
+  background: #172019;
+}
+
 /* the swaying flowers of the garden's beds (HouseInteriorTilemap): four poses side by side, held and shown in turn in
    jumps, as in stop motion */
 .house-flowers {
