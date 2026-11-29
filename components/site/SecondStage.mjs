@@ -3,7 +3,7 @@
 import { createElement, useEffect, useState } from 'react'
 import { StageCalendar } from './StageCalendar.mjs'
 import { StageDrawingShelf, StageShelfInput } from './StageDrawingShelf.mjs'
-import { StageModel } from './StageModel.mjs'
+import { StageMiniMap } from './StageMiniMap.mjs'
 import { StageRoomStatus } from './StageRoomStatus.mjs'
 import { StageToolBar } from './StageToolBar.mjs'
 
@@ -17,7 +17,7 @@ export const SECOND_STAGE = { width: 2000, height: 1125 }
 
 // the boxes, in stage pixels: [class, left, top, width, height, number]. Each shows its number so it can be talked
 // about: 1 top bar, 2 calendar, 3 tools (the map's tool bar with the back key under it, 259 high at its width of 52), 4-1 and 4-2 the panels (the upper two thirds and the lower third), 5 satellite,
-// 6 the turning house of red particles (StageModel), 7 bottom bar. The calendar (2) ends where its last row of days ends (329 high); the space that was left
+// 6 the small map of the whole house (StageMiniMap), 7 bottom bar. The calendar (2) ends where its last row of days ends (329 high); the space that was left
 // under it belongs to the panels (4), which now start there and run down to the satellite bar (537 high in all).
 export const SECOND_STAGE_BOXES = [
   ['top-bar', 0, 0, 2000, 24, '1'],
@@ -61,14 +61,14 @@ export function SecondStage({ children, houseHref }) {
             'aria-hidden': name === 'status-bar' || name === 'calendar' ? undefined : 'true',
             style: { left, top, width, height },
           },
-          // the calendar (2), the tool bar (3), the shelf of drawings (4-2), its input key (5) and the turning house (6) are
+          // the calendar (2), the tool bar (3), the shelf of drawings (4-2), its input key (5) and the small map (6) are
           // filled; the others show their number
           name === 'calendar'
             ? createElement(StageCalendar)
             : name === 'tools'
             ? createElement(StageToolBar, { backHref: houseHref })
             : name === 'small-map'
-            ? createElement(StageModel)
+            ? createElement(StageMiniMap)
             : name === 'panels-lower'
             ? createElement(StageDrawingShelf)
             : name === 'satellite'

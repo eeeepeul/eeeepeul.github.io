@@ -6548,7 +6548,8 @@ html[data-force-landscape] .stage {
   rotate: 2.5deg;
 }
 
-/* ---- box 6: the house of squares on its grid (StageModel), as the home page's plot of points ---- */
+/* ---- box 6: the small map (StageMiniMap): the whole house picture, dimmed a little, on black, and a pale frame round
+   what the room is showing now ---- */
 .second-stage__box--small-map {
   display: block;
   overflow: hidden;
@@ -6556,12 +6557,39 @@ html[data-force-landscape] .stage {
   border-color: #0d0d0d;
 }
 
-.stage-model {
+.stage-minimap {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* the picture is 4 : 3, as wide as the box leaves */
+.stage-minimap__map {
+  position: relative;
+  width: 170px;
+  height: 127.5px;
+}
+
+.stage-minimap__map img {
   display: block;
   width: 100%;
   height: 100%;
+  filter: brightness(0.82) saturate(0.85);
+  user-select: none;
+  pointer-events: none;
+}
+
+.stage-minimap__view {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #f4f6cc;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.stage-minimap__view[hidden] {
+  display: none;
 }
 
 /* ---- the right panel of the second pages stays open on every screen (no fold button, see ResponsiveSidebar `fixed`) ---- */
