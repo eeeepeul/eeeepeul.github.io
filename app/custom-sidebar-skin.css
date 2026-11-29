@@ -486,3 +486,173 @@
   color: #a9ab9c; /* dimmer than the pale lettering, still readable on black */
   background: var(--strip);
 }
+
+/* ---- the panel as the supplied olive tool box: an olive ground, every group in a doubled black frame, tight cells with
+   black rules, the chosen one filled blue, thin strips of mustard, blue and black for the titles, and a coarse dot
+   dither behind the character. Colours, edges and lettering only; the places and sizes of the parts stay. */
+.second-stage .pixel-custom-sidebar {
+  --ground: #6a6133;
+  --group: #756c39;
+  --box: #8d8450;
+  --light: #aea463;
+  --raised: #514a25;
+  --strip: #12110a;
+  --line: #0f0e07;
+  --pale: #e4ddb8;
+  --accent: #2b86cc;
+  --muted: #5f5830;
+  --ink: #12110a;
+  --sunk: #2b86cc;
+  --shade: #123e63;
+  --mustard: #e0b11a;
+  --red: #b4301f;
+  gap: 4px;
+  padding: 4px;
+  font-family: 'Nanum Gothic Coding', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.second-stage .color-panel:has(.pixel-custom-sidebar) {
+  background: #6a6133;
+  box-shadow: inset 0 0 0 2px #0f0e07;
+}
+
+/* a group: a black frame, a band of olive, and a second black line inside it */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-preview,
+.second-stage .pixel-custom-sidebar .pixel-custom-row {
+  padding: 4px;
+  background: var(--group);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px var(--light), inset 0 0 0 2px var(--group), inset 0 0 0 3px var(--line);
+}
+
+/* the bar along the top: two small tabs and a dashed rule, as at the head of the tool box */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo {
+  position: relative;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 112px;
+  height: 22px;
+  background:
+    linear-gradient(var(--mustard), var(--mustard)) 6px 5px / 38px 4px no-repeat,
+    linear-gradient(var(--pale), var(--pale)) 6px 13px / 26px 3px no-repeat,
+    linear-gradient(var(--line), var(--line)) 54px 0 / 2px 100% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 62px 5px / 42px 4px no-repeat,
+    linear-gradient(var(--pale), var(--pale)) 62px 13px / 30px 3px no-repeat,
+    var(--muted);
+  border: 2px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  right: 10px;
+  left: 138px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--pale) 0 6px, transparent 6px 10px);
+}
+
+/* the words box: a pale slip, with a blue key */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question {
+  background: var(--pale);
+  border: 2px solid var(--line);
+  box-shadow: inset 2px 2px 0 #f4efd2;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question input::placeholder {
+  color: #6b6540;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question i {
+  color: #fff;
+  background: var(--accent);
+  border: 2px solid var(--line);
+  font-weight: 700;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-preview-frame {
+  background-color: #968d55;
+  background-image: radial-gradient(#7b7240 1.1px, transparent 1.3px);
+  background-size: 5px 5px;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px var(--light);
+}
+
+/* the character a little smaller, so it stands whole in the frame the doubled borders leave */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-character {
+  transform: translate(-50%, -50%) scale(1.7);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-tool-stack span,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-avatar-small {
+  background: var(--box);
+  border: 2px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+/* the title strips: mustard, blue and black by turns */
+.second-stage .pixel-custom-sidebar .pixel-custom-row-header {
+  color: var(--ink);
+  background: var(--mustard);
+  border: 2px solid var(--line);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -2px -2px 0 rgba(0, 0, 0, 0.28);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-row:nth-child(even) .pixel-custom-row-header {
+  color: #fff;
+  background: var(--accent);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-row:nth-child(3) .pixel-custom-row-header {
+  color: var(--mustard);
+  background: var(--strip);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-row-arrow {
+  color: var(--ink);
+  background: var(--pale);
+  border: 2px solid var(--line);
+  box-shadow: inset -2px -2px 0 #a59d70;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch-track {
+  gap: 2px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch,
+.second-stage .pixel-custom-sidebar .pixel-shoe-swatch {
+  border: 2px solid var(--line);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:disabled {
+  color: #b9ae6c;
+  background: var(--strip);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 2px var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+/* while it can be pressed, the key is mustard */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled) {
+  color: var(--ink);
+  background: var(--mustard);
+  border-color: var(--line);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.45), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):hover,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):focus-visible {
+  color: #fff;
+  background: var(--red);
+}
