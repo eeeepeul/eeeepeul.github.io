@@ -556,3 +556,14 @@
   background: #967666;
 }
 
+
+/* the field being written in is marked in the key's brown, round the whole slip, in place of the browser's orange ring */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question input:focus,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question input:focus-visible {
+  outline: none;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question:focus-within {
+  border-color: #5e4a42;
+  box-shadow: inset 0 0 0 2px #967666;
+}
