@@ -5139,6 +5139,21 @@ button:focus-visible,
 }
 
 
+/* the swaying flowers go too: the picture itself shows them upright */
+@media (prefers-reduced-motion: reduce) {
+  .house-flowers {
+    display: none;
+  }
+}
+
+/* so do the fire and its light: the picture shows the fire at rest */
+@media (prefers-reduced-motion: reduce) {
+  .house-fire,
+  .house-fire-glow {
+    display: none;
+  }
+}
+
 /* the mushrooms' heads and the fountain's water keep still for those who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
   .house-mushroom-head,
@@ -6241,6 +6256,75 @@ html[data-force-landscape] .stage {
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
+}
+
+/* the swaying flowers of the garden's beds (HouseInteriorTilemap): four poses side by side, held and shown in turn in
+   jumps, as in stop motion */
+.house-flowers {
+  position: absolute;
+  z-index: 6;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: house-fountain-flow 1.6s steps(4, jump-none) infinite;
+}
+
+/* the fire in the fireplace (HouseInteriorTilemap): six poses side by side, shown in turn in jumps */
+.house-fire {
+  position: absolute;
+  z-index: 6;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: house-fountain-flow 0.66s steps(6, jump-none) infinite;
+}
+
+/* the light it throws round the fireplace: a soft warm patch on the hearth that grows and shrinks in the same jumps */
+.house-fire-glow {
+  position: absolute;
+  z-index: 6;
+  left: 29.5%;
+  top: 43.1%;
+  width: 8.4%;
+  height: 11%;
+  background: radial-gradient(closest-side, rgba(255, 150, 50, 0.5), rgba(255, 110, 30, 0.2) 55%, rgba(255, 100, 20, 0));
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: house-fire-flicker 0.99s steps(1, end) infinite;
+}
+
+@keyframes house-fire-flicker {
+  0% {
+    opacity: 0.35;
+  }
+
+  16.66% {
+    opacity: 0.8;
+  }
+
+  33.33% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  66.66% {
+    opacity: 0.45;
+  }
+
+  83.33% {
+    opacity: 0.7;
+  }
+}
+
+/* the hands of the big clock in the clock room (HouseClock), drawn on the picture's own grid */
+.house-clock {
+  position: absolute;
+  z-index: 6;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 /* the moving water of the garden's fountain (HouseInteriorTilemap): four poses side by side, shown in turn in jumps */

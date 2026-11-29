@@ -1,24 +1,26 @@
 // Makes the picture of the room of the second pages and the floor the matches walk on from the supplied picture of the house.
 //   node scripts/generate-house-map.mjs scripts/house-plan-picture.png
 // - the picture: the furnished plan of the house, 1024 x 800.
-// - public/media/house-map-room.png: the picture in its own pixels, laid in the middle of a 1200 x 900 sheet of its dark
-//   outside, so it is 4:3 as the room is and drawn 4800 / 1200 = 4 room pixels for each of its pixels (hard squares:
-//   image-rendering: pixelated).
-//   Its shadows are evened out first (scripts/house-shadows.mjs), and its mushrooms' heads taken off
-//   (scripts/house-mushrooms.mjs) into lib/house-mushroom-heads.mjs. The moving water of the garden's fountain is made
-//   too (scripts/house-fountain.mjs, lib/house-fountain-frames.mjs). Everything shown is in one set of colours
-//   (scripts/house-palette.mjs).
+// - public/media/house-map-room.png: the picture laid in the middle of a 1200 x 900 sheet of its dark outside, so it is
+//   4:3 as the room is, and all of it drawn in a fine grain, two fine pixels for each of its own: 2400 x 1800
+//   (scripts/house-grain.mjs). Drawn 4800 / 2400 = 2 room pixels for each fine pixel (image-rendering: pixelated).
+//   Before that it is painted, its lamps lit and its big clock's hands taken off (scripts/house-picture.mjs).
+// - lib/house-mushroom-heads.mjs: its mushrooms' heads, which move on the page.
+// - lib/house-fountain-frames.mjs, lib/house-flower-frames.mjs: the moving water of the garden's fountain
+//   (scripts/house-fountain.mjs) and its swaying flowers (scripts/house-flowers.mjs).
+// - lib/house-fire-frames.mjs: the fire burning in the fireplace (scripts/house-fire.mjs).
 // - lib/house-map-walk.mjs: 200 x 150 cells of 6 x 6 pixels of that sheet, and where on them a match may walk
 //   (scripts/house-floor.mjs): the corridors and the rooms, entered only through their doors, round the furniture.
 import { writeFileSync } from 'node:fs'
 import sharp from 'sharp'
-import { tidyShadows } from './house-shadows.mjs'
-import { cutMushroomHeads } from './house-mushrooms.mjs'
-import { inPalette } from './house-palette.mjs'
-import { keepOwnColours } from './house-keep.mjs'
 import { fountainFrames } from './house-fountain.mjs'
-import { cleanReds } from './house-reds.mjs'
+import { flowerFrames } from './house-flowers.mjs'
+import { fireFrames } from './house-fire.mjs'
+import { grain, grainHead, grainPoses, materialsOf } from './house-grain.mjs'
+import { GRAIN_SCALE } from '../lib/house-grain.mjs'
 import { walkCells } from './house-floor.mjs'
+import { OUTSIDE } from './house-paint.mjs'
+import { buildHousePicture } from './house-picture.mjs'
 
 const PICTURE = process.argv[2]
 if (!PICTURE) throw new Error('usage: node scripts/generate-house-map.mjs <picture.png>')
@@ -31,30 +33,36 @@ const SPAWNS = 24 // how many starting places, spread over the house
 const picture = await sharp(PICTURE).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
 const pictureX = Math.round((SHEET.width - picture.info.width) / 2)
 const pictureY = Math.round((SHEET.height - picture.info.height) / 2)
-const [outR, outG, outB] = inPalette([picture.data[0], picture.data[1], picture.data[2]])
+// the sheet round the picture is the same dark as the outside of the house in it
+const [outR, outG, outB] = [OUTSIDE.shown.slice(1, 3), OUTSIDE.shown.slice(3, 5), OUTSIDE.shown.slice(5, 7)].map((part) => parseInt(part, 16))
 const dark = { r: outR, g: outG, b: outB }
-// the picture that is shown has its shadows evened out (the floor below is still read from the picture as supplied)
-const tidied = tidyShadows(picture.data, picture.info.width, picture.info.height)
-// and its mushrooms' heads taken off, to be laid back over it one by one (they move on the page)
-// the same picture in the one set of colours it is shown in (scripts/house-palette.mjs)
-// (the mushrooms and the flower garden keep the colours they came in: scripts/house-keep.mjs)
-const painted = keepOwnColours(cleanReds(tidyShadows(picture.data, picture.info.width, picture.info.height, inPalette), tidied, picture.info.width), tidied, picture.info.width, picture.info.height)
-const { background: shown, heads } = cutMushroomHeads(tidied, picture.info.width, painted, inPalette)
+// the picture as it is to be shown (scripts/house-picture.mjs)
+const { shown, heads, floor } = buildHousePicture(picture.data, picture.info.width, picture.info.height)
 const sheet = await sharp({ create: { width: SHEET.width, height: SHEET.height, channels: 3, background: dark } })
   .composite([{ input: await sharp(shown, { raw: { width: picture.info.width, height: picture.info.height, channels: 4 } }).flatten({ background: dark }).png().toBuffer(), left: pictureX, top: pictureY }])
-  .png({ palette: false, compressionLevel: 9 })
+  .ensureAlpha()
+  .raw()
   .toBuffer()
-writeFileSync('public/media/house-map-room.png', sheet)
+// all of it drawn in the grain, twice as fine (scripts/house-grain.mjs)
+const materials = materialsOf({ painted: shown, supplied: picture.data, floor, width: picture.info.width, height: picture.info.height, sheet: SHEET, offsetX: pictureX, offsetY: pictureY })
+const fine = { width: SHEET.width * GRAIN_SCALE, height: SHEET.height * GRAIN_SCALE }
+await sharp(grain(sheet, materials, SHEET.width, SHEET.height), { raw: { ...fine, channels: 4 } })
+  .removeAlpha()
+  // (all its colours, so the lamps' light fades without bands)
+  .png({ palette: false, adaptiveFiltering: true, compressionLevel: 9 })
+  .toFile('public/media/house-map-room.png')
+// what moves over the picture is drawn in the same grain, from its place on the sheet
+const onSheet = (layer) => ({ ...layer, x: layer.x + pictureX, y: layer.y + pictureY })
 // the fountain's moving water, its poses side by side in one picture
-const water = fountainFrames(shown, picture.info.width)
-const png = await sharp(water.rgba, { raw: { width: water.width * water.frames, height: water.height, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
+const water = grainPoses(sheet, materials, SHEET.width, SHEET.height, onSheet(fountainFrames(shown, picture.info.width)))
+const png = await sharp(water.rgba, { raw: { width: water.width * water.frames * water.scale, height: water.height * water.scale, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
 writeFileSync(
   'lib/house-fountain-frames.mjs',
   `// GENERATED by scripts/generate-house-map.mjs: the moving water of the garden's fountain, its poses side by side in
 // one picture, with the place they lie in the sheet (1200 x 900 pixels).
 export const HOUSE_FOUNTAIN = Object.freeze({
-  x: ${water.x + pictureX},
-  y: ${water.y + pictureY},
+  x: ${water.x},
+  y: ${water.y},
   width: ${water.width},
   height: ${water.height},
   frames: ${water.frames},
@@ -63,15 +71,54 @@ export const HOUSE_FOUNTAIN = Object.freeze({
 `
 )
 
+// the swaying flowers of its beds, their poses likewise
+const flowers = grainPoses(sheet, materials, SHEET.width, SHEET.height, onSheet(flowerFrames(shown, picture.info.width)))
+const blooms = await sharp(flowers.rgba, { raw: { width: flowers.width * flowers.frames * flowers.scale, height: flowers.height * flowers.scale, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
+writeFileSync(
+  'lib/house-flower-frames.mjs',
+  `// GENERATED by scripts/generate-house-map.mjs: the swaying flowers of the garden's beds, their poses side by side in
+// one picture, with the place they lie in the sheet (1200 x 900 pixels).
+export const HOUSE_FLOWERS = Object.freeze({
+  x: ${flowers.x},
+  y: ${flowers.y},
+  width: ${flowers.width},
+  height: ${flowers.height},
+  frames: ${flowers.frames},
+  src: 'data:image/png;base64,${blooms.toString('base64')}',
+})
+`
+)
+
+// and the fire in the fireplace
+const fire = grainPoses(sheet, materials, SHEET.width, SHEET.height, onSheet(fireFrames()))
+const flames = await sharp(fire.rgba, { raw: { width: fire.width * fire.frames * fire.scale, height: fire.height * fire.scale, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
+writeFileSync(
+  'lib/house-fire-frames.mjs',
+  `// GENERATED by scripts/generate-house-map.mjs: the fire in the fireplace, its poses side by side in one picture, with
+// the place they lie in the sheet (1200 x 900 pixels; the picture is twice as fine).
+export const HOUSE_FIRE = Object.freeze({
+  x: ${fire.x},
+  y: ${fire.y},
+  width: ${fire.width},
+  height: ${fire.height},
+  frames: ${fire.frames},
+  src: 'data:image/png;base64,${flames.toString('base64')}',
+})
+`
+)
+
 const headLines = []
 for (const head of heads) {
-  const png = await sharp(head.rgba, { raw: { width: head.width, height: head.height, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
-  headLines.push(`  { name: '${head.name}', x: ${head.x + pictureX}, y: ${head.y + pictureY}, width: ${head.width}, height: ${head.height}, src: 'data:image/png;base64,${png.toString('base64')}' },`)
+  const placed = onSheet(head)
+  const rgba = grainHead(sheet, materials, SHEET.width, SHEET.height, placed)
+  const png = await sharp(rgba, { raw: { width: head.width * GRAIN_SCALE, height: head.height * GRAIN_SCALE, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer()
+  headLines.push(`  { name: '${head.name}', x: ${placed.x}, y: ${placed.y}, width: ${head.width}, height: ${head.height}, src: 'data:image/png;base64,${png.toString('base64')}' },`)
 }
 writeFileSync(
   'lib/house-mushroom-heads.mjs',
   `// GENERATED by scripts/generate-house-map.mjs: the heads of the mushrooms in the picture of the house, each a small
-// picture of its own, with its place in the sheet (1200 x 900 pixels). The picture itself is without them.
+// picture of its own, with its place and size in the sheet (1200 x 900 pixels; the picture itself is twice as fine, as
+// all of the house is drawn). The picture of the house is without them.
 export const HOUSE_SHEET = Object.freeze({ width: ${SHEET.width}, height: ${SHEET.height} })
 
 export const HOUSE_MUSHROOM_HEADS = Object.freeze([
