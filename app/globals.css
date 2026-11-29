@@ -6692,11 +6692,11 @@ html[data-force-landscape] .stage {
   cursor: pointer;
 }
 
+/* until a drawing is chosen it is black as the pad's input key above; chosen, it turns the brown of the rule before */
 .drawing-shelf-input:disabled {
-  color: #9a9a9a;
-  background: #cfcfcf;
-  border-color: #b9b9b9;
-  box-shadow: none;
+  color: #d3d5c2;
+  background: #1b1b1a;
+  border-color: #151412;
   cursor: default;
 }
 
