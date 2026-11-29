@@ -16,8 +16,10 @@ test('the cursor over the board is a brush whose tip has the colour that is chos
 test('the hot spot is at the tip of the bristles, with a crosshair as the fallback', () => {
   const cursor = brushCursor('#1c1c1c')
   assert.ok(cursor.endsWith(`") ${BRUSH_HOT_SPOT.x} ${BRUSH_HOT_SPOT.y}, crosshair`))
-  // the tip of the bristles is drawn at that point
-  assert.match(decode(cursor), new RegExp(`${BRUSH_HOT_SPOT.x} 28\\.2`))
+  // the tip of the bristles (4, 28 of the 32 it is drawn in) is at that point of the 18 it is shown at
+  assert.match(decode(cursor), /width="18" height="18" viewBox="0 0 32 32"/)
+  assert.match(decode(cursor), /4 28\.2/)
+  assert.deepEqual(BRUSH_HOT_SPOT, { x: 2, y: 16 })
 })
 
 test('the eraser is shown as an eraser, not as a white brush', () => {
