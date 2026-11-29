@@ -5860,7 +5860,7 @@ html[data-force-landscape] .stage {
 }
 
 /* a day: one face of colour with its figure in the middle, in the visitor record's beige, brown and black, the darker
-   the more visitors (data-level 0 for nobody, then four steps); on the two darkest the figure is cream */
+   the more visitors (data-level 0 for nobody, then four steps); on the two darkest the figure is the empty day's beige */
 .stage-calendar__day {
   position: relative;
   display: grid;
@@ -5894,7 +5894,7 @@ html[data-force-landscape] .stage {
 }
 
 .stage-calendar__day:is([data-level='3'], [data-level='4']) .stage-calendar__number {
-  color: var(--cream);
+  color: #cfcab8;
 }
 
 /* ---- box 3: the tool bar of the map (supplied picture: the bar is 73 x 296 there, with one more place under the keys for
@@ -5972,7 +5972,8 @@ html[data-force-landscape] .stage {
   place-items: center;
   width: 63px;
   height: 62px;
-  padding: 0;
+  /* the figure stands in the middle of the flat face: the dark edge below and on the right takes 4px more of it */
+  padding: 0 4px 4px 0;
   color: #1b1c0a;
   background: #d4d5c3;
   border: solid #e3e4d2;
@@ -5993,6 +5994,8 @@ html[data-force-landscape] .stage {
    raised shade below and on the right is gone */
 .stage-tools__tool.is-pressed,
 .stage-tools__tool:active {
+  /* pressed, the shade is above and on the left, so the figure goes down and across with it */
+  padding: 2px 0 0 2px;
   background: #bbbcac;
   border-color: #e3e4d2;
   border-width: 1px 2px 2px 1px;
