@@ -19,6 +19,7 @@ import {
   createWanderState,
 } from '../../lib/house-interior-navigation.mjs'
 import { beatAt, poseAt } from '../../lib/match-steps.mjs'
+import { scatterCell } from '../../lib/match-scatter.mjs'
 
 const LIVING_ROOM_CAMERA_FOCUS = { x: 31, y: 24 }
 // Where the camera looks while no match is being followed: the part of the house picture of the supplied view (the
@@ -28,14 +29,6 @@ export const OVERVIEW_CAMERA_FOCUS = { x: 24, y: 37.4 }
 const CUSTOM_MATCH_CHARACTER_SRC = assetPath('media/match-character.svg')
 const CUSTOM_MATCH_HEAD_SRC = assetPath('media/match-character-head.svg')
 const CUSTOM_SHOE_SRCS = SHOE_IMAGES.map((source) => assetPath(source))
-const DEFAULT_CHARACTER_CELLS = [
-  { x: 31, y: 27 },
-  { x: 31, y: 35 },
-  { x: 32, y: 45 },
-  { x: 10, y: 13 },
-  { x: 49, y: 16 },
-  { x: 48, y: 26 },
-]
 
 // A map may ask for its matches to stand in the middle of their cells (cellCenter: 0.5); the earlier room has them at
 // the corner, as before.
@@ -104,13 +97,14 @@ export function FollowingCharacterWorld({
     let previousTime = performance.now()
     let zoomNow = getRoomZoom()
 
-    const getInitialPosition = (characterId, index) => {
-      // a map may give its own places to start (the house picture does); the earlier room keeps its own
+    const getInitialPosition = (characterId) => {
+      // the visitor's own match starts where the camera finds it (in the house picture, the front corridor)
       if (characterId === activeCharacterRef.current) {
         return navigation.resolveWalkableCell(map.startCell ?? LIVING_ROOM_CAMERA_FOCUS)
       }
-      const cells = map.spawnCells ?? DEFAULT_CHARACTER_CELLS
-      return navigation.resolveWalkableCell(cells[index % cells.length])
+      // every other somewhere of its own, away from those already in the house (lib/match-scatter.mjs)
+      const taken = characterIds.map((id) => motionStatesRef.current.get(id)).filter(Boolean)
+      return scatterCell(navigation.walkableCells, taken)
     }
 
     const animate = (currentTime) => {
@@ -119,10 +113,8 @@ export function FollowingCharacterWorld({
 
       characterNodesRef.current.forEach((character, characterId) => {
         const index = characterIds.indexOf(characterId)
-        const existingState = motionStatesRef.current.get(characterId)
-        const initialPosition = getInitialPosition(characterId, Math.max(0, index))
         const previousState =
-          existingState ?? createWanderState(initialPosition, Math.random)
+          motionStatesRef.current.get(characterId) ?? createWanderState(getInitialPosition(characterId), Math.random)
         const nextState = advanceWanderState(
           previousState,
           navigation,
