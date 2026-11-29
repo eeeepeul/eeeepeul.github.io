@@ -122,7 +122,7 @@ test('a match walks unhurried, and stands on its feet', () => {
   // under half as fast as the 5.7 cells a second it ran at before
   assert.equal(HOUSE_MAP_WALK.walkSpeed, 2.4)
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
-  assert.match(css, /\.character-world \.wandering-character-entity,[^{]*\{\s*transform: translate3d\(-50%, -96%, 0\) !important/)
+  assert.match(css, /\.character-world \.wandering-character-entity,[^{]*\{\s*transform: translate3d\(-50%, -99\.4%, 0\) !important/)
 })
 
 test('the matches climb the stairs under the V: both flights are floor, and now and then a match is sent up one', () => {

@@ -1058,91 +1058,10 @@ button:focus-visible,
   filter: var(--character-filter, drop-shadow(0 4px 6px rgba(23, 22, 27, 0.12)));
 }
 
-.wandering-character-head {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  background: var(--character-head-tone, #DBDCDC);
-  -webkit-mask-image: var(--character-head-image);
-  mask-image: var(--character-head-image);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
 
-.wandering-character-expression,
-.wandering-character-expression-fill {
-  position: absolute;
-  top: 1%;
-  left: 50%;
-  z-index: 3;
-  display: block;
-  width: 33%;
-  height: 20%;
-  transform: translateX(-50%);
-  object-fit: contain;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
 
-.wandering-character-expression.wandering-character-expression-compact {
-  top: 2%;
-  width: 26%;
-  height: 16%;
-}
 
-.wandering-character-flame {
-  position: absolute;
-  bottom: 69%;
-  left: 50%;
-  z-index: 0;
-  display: block;
-  width: 125%;
-  height: 58%;
-  max-width: 125%;
-  transform: translateX(calc(-50% + var(--character-flame-offset-x, 0%)));
-  background: var(--character-flame-color, #00b9f6);
-  -webkit-mask-image: var(--character-flame-image);
-  mask-image: var(--character-flame-image);
-  -webkit-mask-position: center bottom;
-  mask-position: center bottom;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
 
-.wandering-character-shoe {
-  position: absolute;
-  left: 50%;
-  bottom: -20%;
-  z-index: 2;
-  width: var(--character-shoe-width, 73%);
-  height: 31%;
-  display: block;
-  transform: translateX(calc(-50% + var(--character-shoe-offset-x, 0%)));
-  background: var(--character-shoe-tone, #5f5f5f);
-  -webkit-mask-image: var(--character-shoe-image);
-  mask-image: var(--character-shoe-image);
-  -webkit-mask-position: center top;
-  mask-position: center top;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
 
 .landing-enter-link {
   grid-column: 1 / 3;
@@ -4670,135 +4589,53 @@ button:focus-visible,
 }
 
 .pixel-sidebar-character {
-  top: calc(50% + 12px);
+  top: calc(50% + 2px);
   left: 50%;
-  width: 48px;
-  height: 100px;
+  width: 88px;
   transform: translate(-50%, -50%);
 }
 
-.pixel-sidebar-character-flame {
-  position: absolute;
-  bottom: 68px;
-  left: 50%;
-  z-index: 0;
+/* a match put together from its parts (components/site/MatchFigure.mjs): every part is the size of the whole match, so
+   they lie on one another (the size is lib/match-figure-frame.mjs's) */
+.match-figure {
+  position: relative;
   display: block;
-  width: 60px;
-  height: 60px;
-  max-width: 60px;
-  transform: translateX(calc(-50% + var(--character-flame-offset-x, 0%)));
-  background: var(--character-flame-color, #00b9f6);
-  -webkit-mask-image: var(--character-flame-image);
-  mask-image: var(--character-flame-image);
-  -webkit-mask-position: center bottom;
-  mask-position: center bottom;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+  width: 100%;
+  aspect-ratio: 128 / 325;
+}
+
+.match-figure picture {
+  display: contents;
+}
+
+.match-figure__part {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-.pixel-sidebar-character-silhouette {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  background: var(--character-tone, #8f8f8f);
-  -webkit-mask-image: var(--match-character-image);
-  mask-image: var(--match-character-image);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
-
-.pixel-sidebar-character > .pixel-sidebar-character-silhouette {
-  top: 0;
-  right: auto;
-  bottom: 0;
-  width: 48px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.pixel-sidebar-character-head {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  background: var(--character-head-tone, #DBDCDC);
-  -webkit-mask-image: var(--match-character-head-image);
-  mask-image: var(--match-character-head-image);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
-
-.pixel-sidebar-character-expression {
+/* the head and flame close up in the corner square */
+.pixel-sidebar-avatar-small > .match-figure {
   position: absolute;
   top: 1px;
   left: 50%;
-  z-index: 3;
-  display: block;
-  width: 16px;
-  height: 20px;
-  transform: translateX(-50%);
-  object-fit: contain;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
+  width: 54px;
+  transform: translateX(-52%);
 }
 
-.pixel-sidebar-character-expression.pixel-sidebar-expression-compact {
-  top: 2px;
-  width: 12px;
-  height: 16px;
-}
 
-.pixel-sidebar-character-expression-fill {
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  z-index: 3;
-  display: block;
-  width: 16px;
-  height: 20px;
-  transform: translateX(-50%);
-  object-fit: contain;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
 
-.pixel-sidebar-character-shoe {
-  position: absolute;
-  left: 50%;
-  bottom: -23px;
-  z-index: 3;
-  width: var(--character-shoe-width, 73%);
-  height: 31px;
-  display: block;
-  transform: translateX(calc(-50% + var(--character-shoe-offset-x, 0%)));
-  background: var(--shoe-tone, #5f5f5f);
-  -webkit-mask-image: var(--character-shoe-image);
-  mask-image: var(--character-shoe-image);
-  -webkit-mask-position: center top;
-  mask-position: center top;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
+
+
+
+
+
 
 .pixel-sidebar-avatar-small {
   bottom: 8px;
@@ -4813,103 +4650,12 @@ button:focus-visible,
   border-radius: 0;
 }
 
-.pixel-sidebar-avatar-face {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  z-index: 2;
-  display: block;
-  width: 33px;
-  height: 35px;
-  transform: translateX(-50%);
-  background: var(--avatar-head-tone, #DBDCDC);
-  -webkit-mask-image: var(--avatar-head-image);
-  mask-image: var(--avatar-head-image);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
 
-.pixel-sidebar-avatar-flame {
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  z-index: 0;
-  display: block;
-  width: 39px;
-  height: 35px;
-  transform: translateX(calc(-50% + var(--avatar-flame-offset-x, 0%)));
-  background: var(--avatar-flame-color, #00b9f6);
-  -webkit-mask-image: var(--avatar-flame-image);
-  mask-image: var(--avatar-flame-image);
-  -webkit-mask-position: center bottom;
-  mask-position: center bottom;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  pointer-events: none;
-}
 
-.pixel-sidebar-avatar-expression {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  z-index: 3;
-  display: block;
-  width: 23px;
-  height: 22px;
-  transform: translateX(-50%);
-  object-fit: contain;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
 
-.pixel-sidebar-avatar-expression.pixel-sidebar-expression-compact {
-  top: 15px;
-  width: 18px;
-  height: 16px;
-}
 
-.pixel-sidebar-avatar-expression.pixel-sidebar-expression-compact.pixel-sidebar-expression-angry {
-  width: 23px;
-  height: 22px;
-}
 
-.pixel-sidebar-avatar-expression-fill {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  z-index: 3;
-  display: block;
-  width: 23px;
-  height: 22px;
-  transform: translateX(-50%);
-  object-fit: contain;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
 
-.pixel-sidebar-avatar-body {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: 0;
-  display: block;
-  width: 18px;
-  height: 29px;
-  transform: translateX(-50%);
-  border-radius: 0;
-  clip-path: polygon(0.5px 0, calc(100% - 0.5px) 0, 100% 100%, 0 100%);
-  background: var(--avatar-body-tone, #E3C2A4);
-}
 
 .pixel-sidebar-tool-stack {
   position: absolute;
@@ -4931,14 +4677,33 @@ button:focus-visible,
   font-size: 17px;
 }
 
-.pixel-sidebar-tool-expression img {
+.pixel-sidebar-tool-expression {
+  position: relative;
+  overflow: hidden;
+}
+
+/* the head of the match filling its little square (placed by the component) */
+.pixel-sidebar-tool-head {
+  position: absolute;
+  left: 50%;
   display: block;
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
+  aspect-ratio: 128 / 325;
+}
+
+/* (the match inside that head is a span, which the squares' own rule for spans must not dress) */
+.pixel-custom-sidebar .pixel-sidebar-tool-stack .pixel-sidebar-tool-head .match-figure {
+  width: 100%;
+  height: auto;
+  background: none;
+  border: 0;
+}
+
+.pixel-sidebar-tool-shoes img {
+  display: block;
+  max-width: 78%;
+  max-height: 70%;
   pointer-events: none;
   user-select: none;
-  -webkit-user-drag: none;
 }
 
 .pixel-sidebar-tool-colors {
@@ -4949,21 +4714,6 @@ button:focus-visible,
   ) !important;
 }
 
-.pixel-sidebar-tool-shoes::before {
-  content: '';
-  display: block;
-  width: 23px;
-  height: 18px;
-  background: var(--tool-shoe-tone, #ED361E);
-  -webkit-mask-image: var(--tool-shoe-image);
-  mask-image: var(--tool-shoe-image);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
 
 .pixel-sidebar-custom-list {
   flex: 1 1 auto;
@@ -5110,24 +4860,18 @@ button:focus-visible,
   overflow: hidden;
 }
 
-.pixel-shoe-swatch::before {
-  content: '';
-  position: absolute;
-  right: 50%;
-  bottom: 0;
-  width: 54px;
-  height: 48px;
-  background: var(--shoe-tone);
-  border-radius: 0;
-  -webkit-mask-image: var(--shoe-image);
-  mask-image: var(--shoe-image);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  transform: translateX(50%);
+.pixel-shoe-swatch {
+  display: grid;
+  place-items: center;
+}
+
+.pixel-shoe-shape {
+  display: block;
+  max-width: 74%;
+  max-height: 38px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .pixel-custom-row:nth-child(2) .pixel-custom-swatches .pixel-custom-swatch:nth-child(3) {
@@ -6450,7 +6194,7 @@ html[data-force-landscape] .stage {
 }
 
 .experience-shell.second-stage .wandering-character-entity {
-  width: 44px;
+  width: 53px;
 }
 
 .experience-shell.second-stage .wandering-character-entity > .wandering-character {
@@ -6461,7 +6205,7 @@ html[data-force-landscape] .stage {
    the floor of the corridor or room it is in and never on a wall below it */
 .experience-shell.second-stage .character-world .wandering-character-entity,
 .experience-shell.second-stage .character-world > .wandering-character {
-  transform: translate3d(-50%, -96%, 0) !important;
+  transform: translate3d(-50%, -99.4%, 0) !important;
 }
 
 /* a match's shadow, as every shadow in the house: 30% black on the floor, falling up and to the right. The shape of the
@@ -6477,41 +6221,24 @@ html[data-force-landscape] .stage {
   z-index: 0;
   display: block;
   opacity: 0.3;
-  transform-origin: 50% 105%;
+  transform-origin: 50% 99.4%;
   transform: matrix(1, 0, -0.6, 0.372, 0, 0);
   pointer-events: none;
 }
 
-.wandering-character-shadow-body,
-.wandering-character-shadow-shoe {
+.wandering-character-shadow-body {
   position: absolute;
+  inset: 0;
   display: block;
   background: #000;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
-
-.wandering-character-shadow-body {
-  inset: 0;
   -webkit-mask-image: var(--character-shadow-image);
   mask-image: var(--character-shadow-image);
   -webkit-mask-position: center;
   mask-position: center;
-}
-
-/* where the shoes are */
-.wandering-character-shadow-shoe {
-  left: 50%;
-  bottom: -20%;
-  width: var(--character-shoe-width, 73%);
-  height: 31%;
-  transform: translateX(calc(-50% + var(--character-shoe-offset-x, 0%)));
-  -webkit-mask-image: var(--character-shoe-image);
-  mask-image: var(--character-shoe-image);
-  -webkit-mask-position: center top;
-  mask-position: center top;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 /* (the soft shadow under a match elsewhere gives way to this one) */
@@ -6524,7 +6251,7 @@ html[data-force-landscape] .stage {
 .wandering-character-thought {
   position: absolute;
   left: 50%;
-  bottom: 134%;
+  bottom: 101%;
   z-index: 4;
   width: max-content;
   max-width: 220px;

@@ -119,16 +119,6 @@
   border-color: #292926;
 }
 
-.pixel-custom-sidebar .pixel-sidebar-tool-expression img {
-  width: 16px;
-  height: 16px;
-}
-
-.pixel-custom-sidebar .pixel-sidebar-tool-shoes::before {
-  width: 18px;
-  height: 14px;
-}
-
 .pixel-custom-sidebar .pixel-sidebar-avatar-small {
   background: var(--box);
   border: 1px solid var(--dash);
@@ -226,10 +216,15 @@
   box-shadow: none;
 }
 
-/* the colours are the pictures of the supplied layout (each keeps the colour it stands for) */
-.pixel-custom-sidebar .pixel-custom-row[data-custom-label='성냥색'] .pixel-custom-swatch,
+/* the colours: each choice is filled with its own, inside a rim of the box's colour so the palest still stand out */
+.pixel-custom-sidebar .pixel-custom-row[data-custom-label='성냥색'] .pixel-custom-swatch {
+  background: var(--match-tone, var(--box));
+  box-shadow: inset 0 0 0 3px var(--box);
+}
+
 .pixel-custom-sidebar .pixel-custom-row[data-custom-label='불 색'] .pixel-custom-swatch {
-  background: var(--swatch-image) center / cover no-repeat, var(--box);
+  background: var(--flame-tone, var(--box));
+  box-shadow: inset 0 0 0 3px var(--box);
 }
 
 .pixel-custom-sidebar .pixel-custom-row:nth-child(2) .pixel-custom-swatches .pixel-custom-swatch:nth-child(3) {
@@ -245,6 +240,10 @@
   border-color: var(--edge);
   outline: 0;
   box-shadow: inset 0 0 0 2px var(--red); /* inside, so the row's edge does not cut it off */
+}
+
+.pixel-custom-sidebar .pixel-custom-row .pixel-custom-swatch.is-selected {
+  box-shadow: inset 0 0 0 3px var(--red);
 }
 
 /* the input bar, dark red */
