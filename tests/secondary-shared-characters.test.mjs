@@ -27,16 +27,17 @@ test('generates a complete random customization for a default NPC', () => {
 
   const customization = sharedCharacters.createRandomCharacterCustomization(() => 0.999999)
 
+  // five faces and flames to choose from, four of the rest
   assert.deepEqual(customization, {
     'match-color': 3,
-    expression: 5,
+    expression: 4,
     'flame-color': 3,
     'flame-shape': 4,
     shoes: 3,
   })
 })
 
-test('keeps randomized flame shapes within the five supplied assets', () => {
+test('still reads the flame shapes stored when there were five, and no more', () => {
   assert.equal(
     sharedCharacters.normalizeCharacterCustomization({
       'match-color': 0,

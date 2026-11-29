@@ -50,7 +50,7 @@ test('a match casts the house’s shadow: its own shape, 30% black, up and to th
       viewportRef: { current: null },
     })
   )
-  assert.match(html, /class="wandering-character-shadow"[^>]*><i class="wandering-character-shadow-body"[^>]*match-character\.svg[^>]*><\/i><i class="wandering-character-shadow-shoe"/)
+  assert.match(html, /class="wandering-character-shadow"[^>]*><i class="wandering-character-shadow-body"[^>]*match\/shadow\.png[^>]*><\/i><i class="wandering-character-shadow-body"[^>]*match\/shoe-1\.png/)
   assert.match(css, /\.second-stage \.wandering-character-shadow\s*\{[^}]*opacity:\s*0\.3;[^}]*transform:\s*matrix\(1, 0, -0\.6, 0\.372, 0, 0\)/)
   // for each step to the right, 0.62 up, as the shadows of the things in the house fall
   assert.ok(Math.abs(0.372 / 0.6 - Math.abs(CAST.y / CAST.x)) < 1e-9)
