@@ -4,7 +4,7 @@
 
 // The bare floor of the corridors and of the rooms with nothing in them: every pixel of exactly this colour is floor. The
 // walls part those rooms from the corridors; the openings in the walls (their doors) are of this colour too.
-export const BARE_FLOOR = [43, 45, 41]
+export const BARE_FLOOR = [43, 45, 42]
 
 // The rooms with a floor of their own: their floor inside the walls, [left, top, right, bottom] or the corners of a shape,
 // and in each the furniture standing on it, [left, top, right, bottom]. Rugs lie flat and are walked over.
@@ -19,8 +19,62 @@ export const ROOMS = [
     floor: [[415, 180], [490, 180], [572, 285], [556, 303], [415, 303]],
     furniture: [[417, 187, 449, 257], [453, 198, 483, 249], [453, 246, 486, 279], [417, 278, 442, 303], [512, 245, 548, 300]],
   },
-  { name: 'sand room', floor: [201, 340, 425, 486], furniture: [] },
-  { name: 'green room', floor: [204, 515, 357, 656], furniture: [] },
+  {
+    name: 'store room',
+    floor: [[292, 96], [386, 96], [413, 122], [413, 141], [292, 141]],
+    furniture: [[290, 50, 329, 140], [326, 54, 386, 109], [382, 52, 399, 141], [397, 84, 416, 141]],
+  },
+  {
+    name: 'fireplace room',
+    floor: [201, 398, 425, 486],
+    furniture: [
+      [212, 383, 272, 446], [226, 429, 244, 446], [205, 406, 228, 486], [228, 461, 252, 485], [276, 340, 362, 403],
+      [297, 409, 333, 453], [299, 455, 331, 487], [366, 401, 421, 471], [384, 458, 421, 487],
+    ],
+  },
+  {
+    name: 'music room',
+    floor: [204, 528, 357, 656],
+    furniture: [
+      [207, 510, 233, 561], [236, 530, 275, 567], [291, 522, 346, 567], [209, 568, 247, 619], [274, 558, 301, 593],
+      [336, 562, 357, 611], [264, 605, 313, 647], [331, 624, 356, 656], [206, 630, 240, 657],
+    ],
+  },
+  // (the bathroom stands inside the garden's outline, so it comes first)
+  {
+    name: 'bathroom',
+    floor: [664, 434, 782, 506],
+    furniture: [
+      [720, 421, 773, 453], [696, 420, 713, 447], [667, 430, 685, 450], [665, 446, 687, 470], [665, 465, 690, 506],
+      [760, 453, 776, 486], [754, 481, 778, 506],
+    ],
+  },
+  {
+    name: 'indoor garden',
+    floor: [
+      [463, 364], [803, 364], [803, 531], [690, 531], [690, 512], [662, 512], [662, 503], [565, 503], [565, 534],
+      [540, 534], [540, 503], [463, 503],
+    ],
+    furniture: [
+      // the bathroom in it, the stairs, the tree and its bed, the seats, the pots and the mushrooms
+      [659, 391, 785, 511], [569, 355, 689, 379], [558, 372, 666, 439], [579, 434, 646, 487], [466, 362, 492, 389],
+      [474, 428, 532, 496], [502, 415, 526, 435], [505, 474, 527, 495], [572, 477, 594, 521], [635, 477, 660, 502],
+      [518, 502, 535, 523], [649, 503, 687, 529],
+    ],
+  },
+  {
+    name: 'kitchen',
+    floor: [[396, 515], [540, 515], [540, 534], [565, 534], [565, 515], [687, 515], [687, 628], [396, 628]],
+    furniture: [
+      [394, 505, 429, 628], [451, 533, 493, 617], [491, 540, 511, 604], [570, 524, 686, 563], [573, 505, 593, 523],
+      [606, 569, 648, 594], [560, 610, 687, 628], [662, 595, 687, 622], [649, 503, 687, 529], [518, 502, 535, 523],
+    ],
+  },
+  {
+    name: 'shoe room',
+    floor: [860, 508, 990, 586],
+    furniture: [[862, 505, 881, 523], [882, 505, 990, 548], [961, 505, 990, 586]],
+  },
   {
     name: 'clock room',
     floor: [779, 222, 959, 311],
@@ -33,7 +87,7 @@ export const ROOMS = [
     // with the passage up its right side
     name: 'round rug room',
     floor: [[841, 322], [970, 322], [970, 222], [989, 222], [989, 398], [841, 398]],
-    furniture: [[842, 315, 868, 343], [857, 341, 880, 358], [927, 312, 964, 342], [915, 354, 943, 374], [905, 367, 925, 381], [961, 371, 989, 398]],
+    furniture: [[972, 198, 992, 234], [842, 315, 868, 343], [857, 341, 880, 358], [927, 312, 964, 342], [915, 354, 943, 374], [905, 367, 925, 381], [961, 371, 989, 398]],
   },
   {
     name: 'red sitting room',
@@ -55,6 +109,16 @@ export const ROOMS = [
 export const PATHS = [
   [[282, 150], [332, 150]],
   [[190, 123], [280, 123]],
+  // the indoor garden's way round the tree: in front of its bed, up between it and the bathroom, and over the bathroom
+  // to the lawn on the right and the bathroom's door
+  [[540, 488], [560, 495], [638, 495], [652, 478], [652, 400], [668, 381], [790, 378], [794, 400], [794, 521], [724, 521]],
+  // round the fireplace room's rug, from the door side to the armchair
+  [[354, 406], [300, 405], [282, 414], [282, 448], [262, 454], [255, 478]],
+  // between the music room's instruments, from the lower door
+  [[348, 632], [330, 630], [322, 600], [300, 595], [262, 596], [254, 606], [252, 640], [264, 651], [318, 652]],
+  [[300, 595], [312, 575], [330, 570], [348, 548]],
+  // across the clock room, from its door to the bedroom's
+  [[790, 243], [806, 255], [838, 252], [854, 244], [868, 249], [884, 246], [897, 232], [897, 214]],
   [[807, 706], [807, 682], [784, 682], [784, 617], [925, 617]],
   // from the upper door to the fountain
   [[299, 148], [299, 196]],
@@ -67,24 +131,31 @@ export const PATHS = [
 export const DOORS = [
   // the round table room
   [[204, 118], [204, 146]],
-  // the bare room above the garden, and the small bare room in the middle of the house
-  [[316, 128], [316, 152]],
-  [[731, 492], [731, 524]],
-  // the garden, above and below
+  // the store room, past the end of its shelves
+  [[318, 152], [323, 143], [336, 132]],
+  // the small bare way up to the garden
   [[299, 146], [299, 182]],
   [[300, 295], [300, 320]],
   // the drawing room
   [[482, 290], [482, 322]],
-  // the sand room
-  [[415, 420], [442, 420]],
-  // the green room's two doors
+  // the fireplace room: in at the right, over the head of the sofa
+  [[442, 420], [423, 419], [420, 404], [390, 400], [352, 406]],
+  // the music room's two doors
   [[346, 548], [372, 548]],
   [[346, 632], [372, 632]],
-  // between the bedroom and the clock room (neither has a door to the corridors, so a match is never in them)
+  // the indoor garden, from the corridor on its left
+  [[442, 429], [474, 417]],
+  // from the garden down into the kitchen, and into the bathroom
+  [[552, 495], [552, 540]],
+  [[724, 495], [724, 524]],
+  // the clock room, from the corridor on its left, and on into the bedroom
+  [[756, 243], [790, 243]],
   [[897, 184], [897, 236]],
   // the two sitting rooms on the right
   [[826, 381], [852, 381]],
   [[826, 469], [852, 469]],
+  // the shoe room
+  [[842, 560], [872, 560]],
 ]
 
 const inShape = (x, y, shape) => {
@@ -123,7 +194,7 @@ export function walkCells(rgba, width, height, { cells, cell, offsetX, offsetY }
       if (!inShape(px + 0.5, py + 0.5, room.floor)) continue
       return !room.furniture.some((thing) => inShape(px + 0.5, py + 0.5, thing))
     }
-    return BARE_FLOOR.every((value, c) => Math.abs(rgba[i + c] - value) <= 3)
+    return BARE_FLOOR.every((value, c) => Math.abs(rgba[i + c] - value) <= 4)
   }
   const margin = 2
   const grid = []

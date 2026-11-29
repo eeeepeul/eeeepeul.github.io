@@ -4,6 +4,8 @@
 
 // [name, left, top, right, bottom] of each head, in the picture's own pixels (1024 x 800); `bottom` is where the stem begins.
 // A sixth value names the floor's colour where the pixels round the box do not show it (walls close by).
+// (the small green one by the kitchen and the three pink ones by the sofa stand against walls, and the cluster in the
+// indoor garden on its lawn's grain, and the one in the bathroom on its tiles, so their heads are left on them and keep still)
 export const MUSHROOM_HEADS = [
   ['screen-room-large', 34, 152, 52, 164],
   ['screen-room-middle', 52, 150, 66, 160],
@@ -21,6 +23,9 @@ export const MUSHROOM_HEADS = [
   ['pool-corridor', 694, 608, 716, 623],
   ['bench-room', 693, 731, 714, 742],
   ['front-corridor', 208, 720, 232, 733],
+  ['music-small', 208, 640, 220, 649],
+  ['music-large', 219, 631, 238, 646],
+  ['fireplace-room', 230, 462, 251, 475],
 ]
 
 const lumOf = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b
@@ -132,8 +137,9 @@ export function standingIn(rgba, width, box, floorColour) {
 
 // `rgba`: the picture's pixels, 4 a pixel. Gives back the picture without the heads, and the heads. The heads are found in
 // `rgba`; their pixels (and the floor laid in) are taken from `painted`, the same picture in the colours it is shown in,
-// and `paint` gives that colour for a floor named outright.
-export function cutMushroomHeads(rgba, width, painted = rgba, paint = (colour) => colour) {
+// and `paint` gives that colour for a floor named outright. `floor` and `shade` (from house-paint.mjs) say which pixels of
+// `painted` are already floor, and which are in shadow.
+export function cutMushroomHeads(rgba, width, painted = rgba, paint = (colour) => colour, { floor, shade } = {}) {
   const background = Buffer.from(painted)
   const heads = MUSHROOM_HEADS.map(([name, left, top, right, bottom, floorColour]) => {
     const { mask, colour, near, ring } = standingIn(rgba, width, [left, top, right, bottom], floorColour)
@@ -143,11 +149,17 @@ export function cutMushroomHeads(rgba, width, painted = rgba, paint = (colour) =
     for (let y = 0; y < h; y += 1) {
       for (let x = 0; x < w; x += 1) {
         const k = y * w + x
-        if (!mask[k]) continue
-        const i = ((top + y) * width + left + x) * 4
-        pixels.set([painted[i], painted[i + 1], painted[i + 2], 255], k * 4)
+        // the floor is laid under the head and one pixel round it, where the picture's soft edge of the head lies
+        let beside = false
+        for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) if (mask[(y + dy) * w + x + dx] && x + dx >= 0 && x + dx < w) beside = true
+        const at = (top + y) * width + left + x
+        // what is painted floor beside the head stays as it is, shadow and all
+        if (!mask[k] && (!beside || floor?.[at] >= 0)) continue
+        const i = at * 4
+        if (mask[k]) pixels.set([painted[i], painted[i + 1], painted[i + 2], 255], k * 4)
         // the floor in its place: a floor pixel of the ring round the box (its grain), picked without a pattern
-        const floorPixels = ring.filter((p) => isFloor(p, colour, near) && Math.abs(lumOf(...p) / lumOf(...colour) - 1) < 0.12)
+        // (lit floor only: pixels of lit and shaded floor mixed would show as dots)
+        const floorPixels = ring.filter((p) => isFloor(p, colour, near) && Math.abs(lumOf(...p) / lumOf(...colour) - 1) < 0.12 && !(floor && !(floor[p.index / 4] >= 0)) && !shade?.[p.index / 4])
         const pick = floorPixels.length ? floorPixels[(x * 31 + y * 17) % floorPixels.length] : colour
         const laid = pick.index === undefined ? paint(pick, left + x, top + y) : [painted[pick.index], painted[pick.index + 1], painted[pick.index + 2]]
         background.set(laid, i)

@@ -1,7 +1,6 @@
 // The things of the picture of the house that keep the colours they were supplied in (used by generate-house-map.mjs after
-// the palette): the mushrooms, and the planting of the flower garden (flowers, soil, fountain and the two potted plants).
+// it is painted): the mushrooms, and the planting of the flower garden (flowers, soil, fountain and the two potted plants).
 import { MUSHROOM_HEADS, standingIn } from './house-mushrooms.mjs'
-import { roomFloorAt } from './house-palette.mjs'
 
 // Each mushroom whole, stem and head: [left, top, right, bottom] in the picture's pixels, and the floor's colour where the
 // pixels round it do not show it.
@@ -21,6 +20,15 @@ export const MUSHROOMS = [
   [694, 608, 716, 636],
   [693, 731, 714, 751],
   [208, 720, 232, 747],
+  [208, 640, 221, 657],
+  [219, 631, 239, 658],
+  [229, 461, 252, 484],
+  [635, 476, 660, 502],
+  [518, 502, 535, 523],
+  [650, 504, 668, 529],
+  [667, 503, 684, 521],
+  [675, 517, 686, 527],
+  [754, 482, 777, 505],
 ]
 
 // The garden inside its walls; the walls, their windows and the doorway in it are painted as everywhere else.
@@ -36,12 +44,7 @@ export function ownColourMask(rgba, width, height) {
   for (const [left, top, right, bottom, floor] of standing) {
     const { mask } = standingIn(rgba, width, [left, top, right, bottom], floor)
     for (let y = top; y < bottom; y += 1) {
-      for (let x = left; x < right; x += 1) {
-        const i = (y * width + x) * 4
-        // not the grain of a room's own floor round it, which is painted like the rest of that floor
-        const grain = roomFloorAt([rgba[i], rgba[i + 1], rgba[i + 2]], x, y, 1.9)
-        if (mask[(y - top) * (right - left) + x - left] && !grain) keep[y * width + x] = 1
-      }
+      for (let x = left; x < right; x += 1) if (mask[(y - top) * (right - left) + x - left]) keep[y * width + x] = 1
     }
   }
   const [left, top, right, bottom] = GARDEN
@@ -55,22 +58,12 @@ export function ownColourMask(rgba, width, height) {
   return keep
 }
 
-// The mushroom in the sitting room whose floor was red: the pixels of its edge mixed with that red would stay as a rust
-// rim on the floor's new colour, so they take the new floor's colour.
-const RED_ROOM_MUSHROOM = [842, 480, 862, 501]
-const RED_ROOM_FLOOR_NOW = [52, 83, 83]
-
-// `painted` with the kept things back in the colours of `rgba`.
-export function keepOwnColours(painted, rgba, width, height) {
+// `painted` with the kept things back in the colours of `rgba`. `floor` (from house-paint.mjs) says which pixels are bare
+// floor (0 and up): those stay painted, so no ring of the floor's old colour is left round a thing.
+export function keepOwnColours(painted, rgba, width, height, floor) {
   const out = Buffer.from(painted)
-  const [left, top, right, bottom] = RED_ROOM_MUSHROOM
   ownColourMask(rgba, width, height).forEach((kept, at) => {
-    if (!kept) return
-    const i = at * 4
-    const x = at % width
-    const y = (at - x) / width
-    const rim = x >= left && x < right && y >= top && y < bottom && rgba[i] - rgba[i + 1] > 30 && rgba[i] < 190
-    for (let c = 0; c < 3; c += 1) out[i + c] = rim ? RED_ROOM_FLOOR_NOW[c] : rgba[i + c]
+    if (kept && !(floor?.[at] >= 0)) for (let c = 0; c < 3; c += 1) out[at * 4 + c] = rgba[at * 4 + c]
   })
   return out
 }

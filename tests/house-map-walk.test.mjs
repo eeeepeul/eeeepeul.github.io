@@ -39,26 +39,28 @@ test('every place a match may go can be reached from every other (one floor, thr
     }
   }
   assert.equal(seen.size, navigation.walkableCells.length)
-  assert.ok(seen.size > 6000)
+  assert.ok(seen.size > 4000)
 })
 
 test('the matches go into the rooms that have a door, and along the corridors all over the house', () => {
   const places = {
-    'round table room': [235, 123], 'bare room above the garden': [350, 100], garden: [299, 190], 'garden path': [235, 242],
-    'drawing room': [490, 285], 'round rug room': [880, 390], 'red sitting room': [860, 465], pool: [783, 640],
-    'red bench room': [750, 740], 'stairs room': [920, 735], 'room under the sitting rooms': [920, 560],
-    'sand room': [300, 410], 'green room': [280, 580], hall: [560, 450], 'small middle room': [720, 450],
-    'lower hall': [560, 580], 'front corridor': [300, 700], 'upper left corridor': [195, 250], 'beside the stairs': [750, 320],
+    'round table room': [235, 123], 'store room': [360, 125], garden: [299, 190], 'garden path': [235, 242],
+    'drawing room': [490, 285], 'fireplace room': [345, 440], 'music room': [250, 650], 'indoor garden': [500, 400],
+    'lawn right of the bathroom': [794, 450], bathroom: [724, 490], kitchen: [520, 580], 'sitting corner': [590, 585],
+    bedroom: [900, 150], 'clock room': [790, 240], 'round rug room': [880, 390], 'red sitting room': [860, 465],
+    pool: [783, 640], 'shoe room': [900, 570], 'red bench room': [750, 740], 'stairs room': [920, 735],
+    'front corridor': [300, 700], 'upper left corridor': [195, 250], 'beside the stairs': [750, 320],
   }
   Object.entries(places).forEach(([name, [x, y]]) => assert.ok(walkableNear(x, y), `no floor in the ${name}`))
 })
 
-test('rooms without a door from the corridors are never entered, nor are walls, furniture, water or the dark outside', () => {
+test('the screen room, which has no door, is never entered, nor are walls, furniture, water or the dark outside', () => {
   const never = {
-    'screen room': [100, 150], bedroom: [900, 160], 'clock room': [800, 262], 'dark outside': [100, 400], 'above the V': [640, 100],
-    'left wall of the house': [177, 500], 'wall of the sand room': [300, 491], 'wall of the green room': [203, 580],
-    'pool water': [880, 655], fountain: [299, 238], 'orange flowers': [250, 200], 'coffee table': [930, 460],
-    'round table': [235, 80], 'red bench': [800, 718], 'front cushion': [424, 718],
+    'screen room': [100, 150], 'dark outside': [100, 400], 'above the V': [640, 100], 'left wall of the house': [177, 500],
+    'wall of the music room': [203, 580], 'pool water': [880, 655], fountain: [299, 238], 'orange flowers': [250, 200],
+    'coffee table': [930, 460], 'round table': [235, 80], 'red bench': [800, 718], 'front cushion': [424, 718],
+    piano: [288, 615], bathtub: [746, 440], 'kitchen island': [472, 575], 'white sofa': [628, 543], 'tree bed': [612, 460],
+    'shoe shelves': [930, 525], 'fireplace room sofa': [393, 440], bed: [970, 100],
   }
   Object.entries(never).forEach(([name, [x, y]]) => {
     const [cx, cy] = cellOf(x, y)

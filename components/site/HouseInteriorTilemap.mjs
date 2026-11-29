@@ -6,6 +6,8 @@ import {
   HOUSE_INTERIOR_LAYER_ORDER,
   HOUSE_INTERIOR_MAP,
 } from '../../lib/house-interior-map.mjs'
+import { HOUSE_FIRE } from '../../lib/house-fire-frames.mjs'
+import { HOUSE_FLOWERS } from '../../lib/house-flower-frames.mjs'
 import { HOUSE_FOUNTAIN } from '../../lib/house-fountain-frames.mjs'
 import { HOUSE_MUSHROOM_HEADS, HOUSE_SHEET } from '../../lib/house-mushroom-heads.mjs'
 import {
@@ -23,6 +25,7 @@ import {
   isHouseInteriorPatternPixel,
   resolveHouseInteriorPattern,
 } from '../../lib/house-interior-patterns.mjs'
+import { HouseClock } from './HouseClock.mjs'
 
 const tileStyle = (tile, map) => ({
   left: `${(tile.x / map.width) * 100}%`,
@@ -473,21 +476,51 @@ export function HouseInteriorTilemap({ map = HOUSE_INTERIOR_MAP }) {
       draggable: false,
       'aria-hidden': 'true',
     }),
-    // The picture of the house seen from above (the supplied furnished plan in its own pixels, 1024 x 800, laid in the middle of a
-    // 1200 x 900 sheet of its dark outside so that it is 4:3 as the map is; scripts/generate-house-map.mjs makes it),
-    // laid over the drawn room as the background the matches walk on. Each of its pixels is drawn as a hard square
-    // (image-rendering: pixelated), 4 of the room's pixels wide when the room is shown at its size (4800 / 1200), so it does
-    // not blur when it is made larger. The map under it (where the matches may walk) is made from the same plan
-    // (lib/house-map-walk.mjs).
+    // The picture of the house seen from above (the supplied furnished plan, 1024 x 800, laid in the middle of a 1200 x 900
+    // sheet of its dark outside so that it is 4:3 as the map is, and drawn in a fine grain twice as wide and high,
+    // 2400 x 1800; scripts/generate-house-map.mjs makes it), laid over the drawn room as the background the matches walk
+    // on. Each of its pixels is drawn hard-edged (image-rendering: pixelated), 2 of the room's pixels wide when the room is
+    // shown at its size (4800 / 2400), so it does not blur when it is made larger. The map under it (where the matches may
+    // walk) is made from the same plan (lib/house-map-walk.mjs).
     createElement('img', {
       className: 'house-interior-map-picture',
       src: assetPath('media/house-map-room.png'),
-      width: 1200,
-      height: 900,
+      width: 2400,
+      height: 1800,
       alt: '',
       decoding: 'async',
       draggable: false,
       'aria-hidden': 'true',
+    }),
+    // The warm light the fire throws round the fireplace, flickering with it.
+    createElement('div', { className: 'house-fire-glow', 'aria-hidden': 'true' }),
+    // The fire in the fireplace: its poses side by side in one picture, shown one after another in jumps.
+    createElement('div', {
+      className: 'house-fire',
+      'aria-hidden': 'true',
+      style: {
+        left: `${(HOUSE_FIRE.x / HOUSE_SHEET.width) * 100}%`,
+        top: `${(HOUSE_FIRE.y / HOUSE_SHEET.height) * 100}%`,
+        width: `${(HOUSE_FIRE.width / HOUSE_SHEET.width) * 100}%`,
+        height: `${(HOUSE_FIRE.height / HOUSE_SHEET.height) * 100}%`,
+        backgroundImage: `url(${HOUSE_FIRE.src})`,
+        backgroundSize: `${HOUSE_FIRE.frames * 100}% 100%`,
+      },
+    }),
+    // The hands of the big clock in the clock room, telling the time in Korea.
+    createElement(HouseClock),
+    // The flowers of the garden's beds, swaying: their poses side by side in one picture, shown one after another in jumps.
+    createElement('div', {
+      className: 'house-flowers',
+      'aria-hidden': 'true',
+      style: {
+        left: `${(HOUSE_FLOWERS.x / HOUSE_SHEET.width) * 100}%`,
+        top: `${(HOUSE_FLOWERS.y / HOUSE_SHEET.height) * 100}%`,
+        width: `${(HOUSE_FLOWERS.width / HOUSE_SHEET.width) * 100}%`,
+        height: `${(HOUSE_FLOWERS.height / HOUSE_SHEET.height) * 100}%`,
+        backgroundImage: `url(${HOUSE_FLOWERS.src})`,
+        backgroundSize: `${HOUSE_FLOWERS.frames * 100}% 100%`,
+      },
     }),
     // The water of the garden's fountain: its poses side by side in one picture, shown one after another in jumps.
     createElement('div', {
