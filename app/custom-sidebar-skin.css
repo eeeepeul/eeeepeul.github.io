@@ -415,7 +415,7 @@
   flex: 0 0 26px;
   height: 26px;
   padding: 0 6px;
-  color: #fff;
+  color: var(--light); /* the pale of the field (#eceddf), not white */
   background: #595a52; /* a deep grey of the home page (its coordinate strip), lighter than the black of the others */
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
