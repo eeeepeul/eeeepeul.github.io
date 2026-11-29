@@ -2,19 +2,21 @@
 
 import { createElement as h, useEffect, useRef, useState } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
+import { FOUL_NOTICE, saveMyThought } from '../../lib/match-thoughts.mjs'
 
 // The question that greets a visitor who arrives at the home page: a small card in the middle of
 // the stage, the rest of the stage dimmed behind it. The card is the supplied one (a grey head
 // with the question, a box with the hand-lettered "What did you do?", a field for the visitor's
-// answer, and a Welcome button). Welcome opens the stage. The answer is kept in this browser.
+// answer, and a Welcome button). Welcome opens the stage. The answer is kept in this browser, and the visitor's match
+// shows it over its head in the house of the second pages (lib/match-thoughts.mjs).
 // The lettering in the picture is one of five supplied versions, picked at random each time the
 // card opens; the arrows in the corner of the picture pick another one.
 // Sizes are on the 2000-plan scale and grow and shrink with the stage (1 unit = 0.05cqw).
-const ANSWER_KEY = 'welcome-answer'
 const LETTERINGS = 5
 
 export function StageWelcome() {
   const [open, setOpen] = useState(true)
+  const [refused, setRefused] = useState(false)
   // null until the card is on screen, so the server and the first paint agree
   const [lettering, setLettering] = useState(null)
   const fieldRef = useRef(null)
@@ -37,11 +39,11 @@ export function StageWelcome() {
 
   const enter = (event) => {
     event.preventDefault()
-    try {
-      const answer = fieldRef.current ? fieldRef.current.value.trim() : ''
-      if (answer) localStorage.setItem(ANSWER_KEY, answer)
-    } catch {
-      // the answer simply is not kept when the browser blocks storage
+    // foul words are not taken: the card stays, its field wiped and saying why
+    if (!saveMyThought(fieldRef.current ? fieldRef.current.value : '')) {
+      fieldRef.current.value = ''
+      setRefused(true)
+      return
     }
     setOpen(false)
     // the map behind the card may now glide to its first view
@@ -75,7 +77,17 @@ export function StageWelcome() {
         h('img', { src: assetPath('media/welcome-again.png'), alt: '', draggable: false })
       ),
       h('label', { className: 'welcome__label', htmlFor: 'welcome-answer' }, 'Character :'),
-      h('input', { ref: fieldRef, id: 'welcome-answer', className: 'welcome__field', type: 'text', placeholder: 'What did you do?', autoComplete: 'off', maxLength: 80 }),
+      h('input', {
+        ref: fieldRef,
+        id: 'welcome-answer',
+        className: 'welcome__field',
+        type: 'text',
+        placeholder: refused ? FOUL_NOTICE : 'What did you do?',
+        'aria-invalid': refused || undefined,
+        onChange: () => setRefused(false),
+        autoComplete: 'off',
+        maxLength: 80,
+      }),
       h('button', { type: 'submit', className: 'welcome__enter' }, 'Welcome')
     )
   )

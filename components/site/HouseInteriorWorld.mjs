@@ -16,6 +16,7 @@ export function HouseInteriorWorld({
   characterIds,
   characterCustomizations = {},
   characterAccessories = {},
+  characterThoughts = {},
   map = HOUSE_INTERIOR_MAP,
   // the floor the matches walk on: the walls, doors and furniture of the house picture (lib/house-map-walk.mjs)
   walkMap = HOUSE_MAP_WALK,
@@ -50,6 +51,7 @@ export function HouseInteriorWorld({
             characterIds,
             characterCustomizations,
             characterAccessories,
+            characterThoughts,
             map: walkMap,
             cameraWorldRef,
             viewportRef,
