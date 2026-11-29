@@ -605,3 +605,16 @@
     background: #5e4a42;
   }
 }
+
+/* the finishing key is a key to press: it goes in when pressed (its pointer is the pages' arrow for what can be pressed) */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question button {
+  cursor: pointer;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question button:active i,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words button:active i {
+  color: #eae2c4;
+  background: #3b2e29;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.55);
+  transform: translate(1px, 1px);
+}

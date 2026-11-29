@@ -94,3 +94,10 @@ test('the moved view outlives a change of the matches in the house', async () =>
   assert.match(source, /const lookRef = useRef\(null\)[\s\S]*useEffect\(\(\) => \{\s+const characterWorld/)
   assert.doesNotMatch(source, /let look = null/)
 })
+
+test('pressing the finishing key is seen: it says the words are saved', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../components/site/CustomSidebarContent.mjs', import.meta.url), 'utf8')
+  assert.match(source, /setDone\(taken && Boolean/)
+  assert.match(source, /done \? '저장됨' : '완료'/)
+})

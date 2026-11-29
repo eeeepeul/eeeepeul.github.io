@@ -238,6 +238,13 @@ function ThoughtBox({ askRef }) {
   // how many times a match was to be put in with words not yet saved: each makes the finishing key blink anew
   const [nudged, setNudged] = useState(0)
   const keyRef = useRef(null)
+  // just after words are saved the finishing key says so for a moment, so the press is seen to have done something
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!done) return undefined
+    const timer = window.setTimeout(() => setDone(false), 1400)
+    return () => window.clearTimeout(timer)
+  }, [done])
 
   // asked before a match is put in: true if the words in the field are saved ones
   useEffect(() => {
@@ -279,6 +286,7 @@ function ThoughtBox({ askRef }) {
     }
     changed.current = false
     setRefused(!taken)
+    setDone(taken && Boolean(fieldRef.current?.value.trim()))
   }
 
   return createElement(
@@ -302,6 +310,7 @@ function ThoughtBox({ askRef }) {
         setFilled(Boolean(event.target.value.trim()))
         setRefused(false)
         setMissing(false)
+        setDone(false)
       },
       autoComplete: 'off',
       maxLength: THOUGHT_LENGTH,
@@ -309,7 +318,7 @@ function ThoughtBox({ askRef }) {
     createElement(
       'button',
       { ref: keyRef, type: 'submit' },
-      createElement('i', { key: nudged, className: nudged ? 'is-nudged' : undefined }, '완료')
+      createElement('i', { key: nudged, className: nudged ? 'is-nudged' : undefined }, done ? '저장됨' : '완료')
     )
   )
 }
