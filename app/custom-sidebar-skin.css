@@ -521,11 +521,11 @@
   aspect-ratio: auto;
 }
 
-/* the INPUT key, large and in capitals */
+/* the INPUT key, in capitals and a good size to press */
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input {
-  flex: 0 0 56px;
-  height: 56px;
-  font-size: 17px;
+  flex: 0 0 42px;
+  height: 42px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;

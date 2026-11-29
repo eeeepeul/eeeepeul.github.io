@@ -138,10 +138,10 @@ test('the choices of the second pages are squares', () => {
   assert.match(skin, /\.second-stage \.pixel-custom-sidebar \.pixel-shoe-swatch \{[^}]*height:\s*auto;[^}]*aspect-ratio:\s*1 \/ 1;/s)
 })
 
-test('the rows of four are rectangles, and the INPUT key is large and in capitals', () => {
+test('the rows of four are rectangles, and the INPUT key is 42 high and in capitals', () => {
   const skin = readFileSync(new URL('../app/custom-sidebar-skin.css', import.meta.url), 'utf8')
   assert.match(skin, /\.pixel-custom-row\[data-item-count='4'\] \.pixel-custom-swatch \{[^}]*height:\s*77px;[^}]*aspect-ratio:\s*auto;/s)
-  assert.match(skin, /\.second-stage \.pixel-custom-sidebar \.pixel-sidebar-input \{\s*flex: 0 0 56px;[^}]*text-transform:\s*uppercase;/s)
+  assert.match(skin, /\.second-stage \.pixel-custom-sidebar \.pixel-sidebar-input \{\s*flex: 0 0 42px;[^}]*text-transform:\s*uppercase;/s)
 })
 
 test('keeps the input button out of the scrollable swatch rows', () => {
