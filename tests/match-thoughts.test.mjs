@@ -9,8 +9,11 @@ import { FollowingCharacterWorld } from '../components/site/FollowingCharacterWo
 import {
   MY_THOUGHT_KEY,
   NPC_THOUGHTS,
+  OPENED_AT,
   THOUGHT_LENGTH,
   cleanThought,
+  drawForSilent,
+  isFromBeforeOpening,
   drawThoughts,
   readMatchThoughts,
   readMyThought,
@@ -85,4 +88,28 @@ test('the sidebar box and the greeting card both write the visitor’s words', (
   const landing = read('../components/site/SecondaryLanding.mjs')
   assert.match(landing, /drawThoughts\(INITIAL_CHARACTER_IDS\)/)
   assert.match(landing, /const words = readMyThought\(\)/)
+})
+
+test('a match made before the official opening, 30 November in Korea, is one of the room’s own', () => {
+  assert.equal(new Date(OPENED_AT).toISOString(), '2026-11-29T15:00:00.000Z')
+  assert.ok(isFromBeforeOpening({ createdAt: Date.parse('2026-11-29T23:59:59+09:00') }))
+  assert.ok(!isFromBeforeOpening({ createdAt: Date.parse('2026-11-30T00:00:00+09:00') }))
+})
+
+test('each of the silent ones draws a line none of the others shows, and words already there stay', () => {
+  const npcs = ['npc-1', 'npc-2', 'npc-3']
+  const early = ['shared-character-1', 'shared-character-2', 'shared-character-3', 'shared-character-4', 'shared-character-5', 'shared-character-6', 'shared-character-7', 'shared-character-8', 'shared-character-9']
+  const before = { 'npc-1': NPC_THOUGHTS[0], 'npc-2': NPC_THOUGHTS[1], 'npc-3': NPC_THOUGHTS[2], 'shared-character-9': '내가 적은 말' }
+  for (const random of [() => 0, () => 0.999999, Math.random]) {
+    const words = drawForSilent(before, [...npcs, ...early], random)
+    // twelve in the house, twelve different words
+    assert.equal(new Set([...npcs, ...early].map((id) => words[id])).size, 12)
+    assert.equal(words['shared-character-9'], '내가 적은 말')
+    assert.equal(words['npc-1'], NPC_THOUGHTS[0])
+    // nothing more to give: the very same words come back, so the page is not drawn again for nothing
+    assert.equal(drawForSilent(words, [...npcs, ...early], random), words)
+  }
+  const landing = read('../components/site/SecondaryLanding.mjs')
+  assert.match(landing, /setEarlyIds\(characters\.filter\(isFromBeforeOpening\)/)
+  assert.match(landing, /drawForSilent\(current, npcs\)/)
 })
