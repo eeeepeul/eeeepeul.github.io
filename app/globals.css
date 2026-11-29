@@ -6548,8 +6548,8 @@ html[data-force-landscape] .stage {
   rotate: 2.5deg;
 }
 
-/* ---- box 6: the small map (StageMiniMap): the whole house picture, dimmed a little, on black, and a pale frame round
-   what the room is showing now ---- */
+/* ---- box 6: the small map (StageMiniMap): the house picture drawn close, dimmed a little, on black, and a pale frame
+   round what the room is showing now ---- */
 .second-stage__box--small-map {
   display: block;
   overflow: hidden;
@@ -6560,18 +6560,20 @@ html[data-force-landscape] .stage {
 .stage-minimap {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
 }
 
-/* the picture is 4 : 3, as wide as the box leaves */
+/* the picture is 4 : 3; the script draws it large and slides it so the frame stays in sight */
 .stage-minimap__map {
-  position: relative;
-  width: 170px;
-  height: 127.5px;
+  position: absolute;
+  left: 0;
+  top: 40px;
+  width: 176px;
+  height: 132px;
 }
 
 .stage-minimap__map img {
+  max-width: none;
   display: block;
   width: 100%;
   height: 100%;
