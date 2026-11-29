@@ -286,7 +286,7 @@
 }
 
 /* ---- the panel of the second pages as a close-set grid (supplied picture): the home page's dark ground,
-   one-pixel black lines round every group and every choice, black title strips with pale
+   one-pixel black lines round every group and every choice, black title strips (the empty bar at the top among them) with pale
    lettering, and the home page's pale ground (#d3d5c2) for the groups and the character's box, with a deeper shade of
    it behind the choices. Drawn at the stage's own size (no longer drawn small and enlarged), so its lettering is the
    size of the home page's (11.6). */
@@ -317,6 +317,16 @@
 .second-stage .color-panel:has(.pixel-custom-sidebar) {
   background: #1b1b1a;
   box-shadow: inset 0 0 0 1px #151412;
+}
+
+/* the black bar along the top, with nothing on it */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo {
+  flex: 0 0 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--strip);
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
 }
 
 /* the character's box takes the height the rows below leave */

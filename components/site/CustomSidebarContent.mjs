@@ -597,6 +597,8 @@ export function CustomSidebarContent({ onInput }) {
   return createElement(
     'div',
     { className: 'figma-custom-sidebar pixel-custom-sidebar' },
+    // the bar along the top, with nothing on it
+    createElement('div', { className: 'pixel-sidebar-logo', 'aria-hidden': 'true' }),
     createElement(PixelSidebarPreview, {
       matchColorIndex: selectedOptions['match-color'],
       expressionIndex: selectedOptions.expression,
