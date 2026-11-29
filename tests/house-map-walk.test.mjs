@@ -117,10 +117,9 @@ test('the matches start on the floor, spread over the house, and walk only on fl
   assert.ok(visited.right - visited.left > 100 && visited.bottom - visited.top > 70, JSON.stringify(visited))
 })
 
-test('a match walks as fast on the screen as on the earlier room, and stands on its feet', () => {
-  const earlier = (2.2 * 3983) / 64 // screen pixels a second on the earlier room
-  const now = HOUSE_MAP_WALK.walkSpeed * (4800 / 200)
-  assert.ok(Math.abs(now - earlier) < 0.01)
+test('a match walks unhurried, and stands on its feet', () => {
+  // under half as fast as the 5.7 cells a second it ran at before
+  assert.equal(HOUSE_MAP_WALK.walkSpeed, 2.4)
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
   assert.match(css, /\.character-world \.wandering-character-entity,[^{]*\{\s*transform: translate3d\(-50%, -96%, 0\) !important/)
 })

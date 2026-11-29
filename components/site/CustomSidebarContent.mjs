@@ -18,6 +18,7 @@ import {
   SHOE_TONES,
   SHOE_WIDTHS,
 } from '../../lib/character-customization.mjs'
+import { THOUGHT_LENGTH, cleanThought, saveMyThought } from '../../lib/match-thoughts.mjs'
 
 const SPOTS = [
   { id: 'spot-01', label: 'spot 01', tone: '#282828', union: 'union-one' },
@@ -229,6 +230,38 @@ function PatternSetting({ label, value, max = 10 }) {
   )
 }
 
+// "what's on your mind?": what is written here shows over the head of the visitor's match (lib/match-thoughts.mjs). It
+// is taken when 완료 or Enter is pressed, or when the field is left (as when input is pressed).
+function ThoughtBox() {
+  const fieldRef = useRef(null)
+  const take = () => {
+    const words = cleanThought(fieldRef.current?.value)
+    if (words) saveMyThought(words)
+  }
+
+  return createElement(
+    'form',
+    {
+      className: 'pixel-sidebar-question',
+      onSubmit: (event) => {
+        event.preventDefault()
+        take()
+        fieldRef.current?.blur()
+      },
+    },
+    createElement('input', {
+      ref: fieldRef,
+      type: 'text',
+      placeholder: "what's on your mind?",
+      'aria-label': "what's on your mind?",
+      autoComplete: 'off',
+      maxLength: THOUGHT_LENGTH,
+      onBlur: take,
+    }),
+    createElement('button', { type: 'submit' }, createElement('i', null, '완료'))
+  )
+}
+
 export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeIndex, flameColorIndex, flameShapeIndex }) {
   const matchTone = MATCH_COLOR_TONES[Number.isInteger(matchColorIndex) ? matchColorIndex : 0]
   const expressionSrc = Number.isInteger(expressionIndex)
@@ -248,12 +281,7 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
   return createElement(
     'section',
     { className: 'pixel-sidebar-preview', 'aria-label': '오늘 어떤가요' },
-    createElement(
-      'div',
-      { className: 'pixel-sidebar-question' },
-      createElement('span', null, '오늘은 어떠신가요?'),
-      createElement('i', { 'aria-hidden': 'true' }, '완료')
-    ),
+    createElement(ThoughtBox),
     createElement(
       'div',
       { className: 'pixel-sidebar-preview-frame' },

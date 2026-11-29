@@ -4612,7 +4612,35 @@ button:focus-visible,
   font-size: 11px;
 }
 
+.pixel-sidebar-question input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin-right: 6px;
+  padding: 0;
+  color: #333;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+}
+
+.pixel-sidebar-question input::placeholder {
+  color: #a1a1a1;
+}
+
+.pixel-sidebar-question button {
+  display: block;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .pixel-sidebar-question i {
+  font-style: normal;
   display: block;
   width: 20px;
   height: 17px;
@@ -5143,6 +5171,14 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .house-flowers {
     display: none;
+  }
+}
+
+/* the matches step along without leaning or hopping */
+@media (prefers-reduced-motion: reduce) {
+  .character-world [data-step] {
+    rotate: none !important;
+    translate: none !important;
   }
 }
 
@@ -6414,6 +6450,112 @@ html[data-force-landscape] .stage {
 .experience-shell.second-stage .character-world .wandering-character-entity,
 .experience-shell.second-stage .character-world > .wandering-character {
   transform: translate3d(-50%, -96%, 0) !important;
+}
+
+/* a match's shadow, as every shadow in the house: 30% black on the floor, falling up and to the right. The shape of the
+   match, laid down from its feet and leaning 0.62 up for each step to the right; as one piece, so where its shoes and
+   body overlap it is no darker */
+.wandering-character-shadow {
+  display: none;
+}
+
+.experience-shell.second-stage .wandering-character-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  opacity: 0.3;
+  transform-origin: 50% 105%;
+  transform: matrix(1, 0, -0.6, 0.372, 0, 0);
+  pointer-events: none;
+}
+
+.wandering-character-shadow-body,
+.wandering-character-shadow-shoe {
+  position: absolute;
+  display: block;
+  background: #000;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.wandering-character-shadow-body {
+  inset: 0;
+  -webkit-mask-image: var(--character-shadow-image);
+  mask-image: var(--character-shadow-image);
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* where the shoes are */
+.wandering-character-shadow-shoe {
+  left: 50%;
+  bottom: -20%;
+  width: var(--character-shoe-width, 73%);
+  height: 31%;
+  transform: translateX(calc(-50% + var(--character-shoe-offset-x, 0%)));
+  -webkit-mask-image: var(--character-shoe-image);
+  mask-image: var(--character-shoe-image);
+  -webkit-mask-position: center top;
+  mask-position: center top;
+}
+
+/* (the soft shadow under a match elsewhere gives way to this one) */
+.experience-shell.second-stage .character-world .wandering-character {
+  filter: var(--character-filter, none);
+}
+
+/* what is on a match's mind (lib/match-thoughts.mjs): small white words over its head and flame, upright while the
+   match waddles */
+.wandering-character-thought {
+  position: absolute;
+  left: 50%;
+  bottom: 134%;
+  z-index: 4;
+  width: max-content;
+  max-width: 220px;
+  transform: translateX(-50%);
+  color: #fff;
+  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  /* lines of about one length, so no single syllable is left on a line of its own */
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.character-world [data-step='0'] > .wandering-character-thought {
+  rotate: 2.5deg;
+}
+
+.character-world [data-step='2'] > .wandering-character-thought {
+  rotate: -2.5deg;
+}
+
+/* a match walks as in stop motion (FollowingCharacterWorld, lib/match-steps.mjs): each step it holds one pose of its
+   waddle, about its feet: leaning left, up, leaning right, up; only a little of each */
+.character-world [data-step] {
+  transform-origin: 0 0;
+}
+
+.character-world [data-step='0'] {
+  rotate: -2.5deg;
+}
+
+.character-world [data-step='1'],
+.character-world [data-step='3'] {
+  translate: 0 -2%;
+}
+
+.character-world [data-step='2'] {
+  rotate: 2.5deg;
 }
 
 /* ---- box 6: the house of red particles (StageModel), turning in the box ---- */

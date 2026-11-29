@@ -12,9 +12,17 @@ import {
 } from '../../lib/shared-characters.mjs'
 import { getSharedCharacterStore } from '../../lib/supabase-browser.mjs'
 import { getAccessories } from '../../lib/character-accessories.mjs'
+import {
+  drawThoughts,
+  readMatchThoughts,
+  readMyThought,
+  rememberMatchThought,
+  subscribeMyThought,
+} from '../../lib/match-thoughts.mjs'
 import { DrawingPad } from './DrawingPad.mjs'
 import { CustomSidebarContent } from './CustomSidebarContent.mjs'
 import { HouseInteriorWorld } from './HouseInteriorWorld.mjs'
+import { RoomSounds } from './RoomSounds.mjs'
 import { LandingFrame } from './LandingFrame.mjs'
 import { StageLoadingDialog } from './StageLoadingDialog.mjs'
 import { StageCdPlayer } from './StageCdPlayer.mjs'
@@ -40,6 +48,10 @@ export function SecondaryLanding({ initialCustomView = false }) {
   const [characterCustomizations, setCharacterCustomizations] = useState({})
   // What was drawn and put on the match, worn by the characters this visitor added.
   const [characterAccessories, setCharacterAccessories] = useState({})
+  // the words over the matches' heads (lib/match-thoughts.mjs)
+  const [characterThoughts, setCharacterThoughts] = useState({})
+  const activeCharacterRef = useRef(null)
+  activeCharacterRef.current = activeCharacterId
   const nextCharacterNumber = useRef(7)
   // the "Loading..." window that shows while a character is being put in (see StageLoadingDialog)
   const [loadingJob, setLoadingJob] = useState(null)
@@ -55,6 +67,18 @@ export function SecondaryLanding({ initialCustomView = false }) {
         }
       })
       return nextCustomizations
+    })
+  }, [])
+
+  // the room's own matches each get a line at random; the matches this browser put in before keep their words
+  useEffect(() => {
+    setCharacterThoughts((current) => ({ ...readMatchThoughts(), ...drawThoughts(INITIAL_CHARACTER_IDS), ...current }))
+    // words written while the visitor's match is in the house go over its head at once
+    return subscribeMyThought((words) => {
+      const mine = activeCharacterRef.current
+      if (!mine || !words) return
+      setCharacterThoughts((current) => ({ ...current, [mine]: words }))
+      if (mine.startsWith(SHARED_CHARACTER_PREFIX)) rememberMatchThought(mine, words)
     })
   }, [])
 
@@ -135,6 +159,8 @@ export function SecondaryLanding({ initialCustomView = false }) {
       [localCharacterId]: selectedCustomization,
     }))
     setActiveCharacterId(localCharacterId)
+    const words = readMyThought()
+    if (words) setCharacterThoughts((current) => ({ ...current, [localCharacterId]: words }))
 
     const store = getSharedCharacterStore()
     if (!store) return Promise.resolve()
@@ -158,6 +184,12 @@ export function SecondaryLanding({ initialCustomView = false }) {
           return { ...rest, [sharedCharacterId]: worn }
         })
         setActiveCharacterId(sharedCharacterId)
+        // (the words may have been written anew while the match was being recorded)
+        const latest = readMyThought()
+        if (latest) {
+          setCharacterThoughts((current) => ({ ...current, [sharedCharacterId]: latest }))
+          rememberMatchThought(sharedCharacterId, latest)
+        }
         window.dispatchEvent(new CustomEvent(SHARED_CHARACTER_EVENT, { detail: { character } }))
       })
       .catch(() => {
@@ -188,7 +220,10 @@ export function SecondaryLanding({ initialCustomView = false }) {
         characterIds,
         characterCustomizations,
         characterAccessories,
+        characterThoughts,
       }),
+      // the sounds of the rooms, heard while the followed match is in them
+      createElement(RoomSounds),
       // box 4-1 of the stage: the pad is there on both pages, not only on the custom one
       createElement(DrawingPad),
       createElement(StageCdPlayer),

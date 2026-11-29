@@ -18,6 +18,7 @@ import {
   createInteriorNavigation,
   createWanderState,
 } from '../../lib/house-interior-navigation.mjs'
+import { beatAt, poseAt } from '../../lib/match-steps.mjs'
 
 const LIVING_ROOM_CAMERA_FOCUS = { x: 31, y: 24 }
 // Where the camera looks while no match is being followed: the part of the house picture of the supplied view (the
@@ -72,6 +73,7 @@ export function FollowingCharacterWorld({
   characterIds,
   characterCustomizations = {},
   characterAccessories = {},
+  characterThoughts = {},
   map = HOUSE_INTERIOR_MAP,
   cameraWorldRef,
   viewportRef,
@@ -79,6 +81,8 @@ export function FollowingCharacterWorld({
   const activeCharacterRef = useRef(activeCharacterId)
   const characterNodesRef = useRef(new Map())
   const motionStatesRef = useRef(new Map())
+  // the last step each match took: which beat, and where it stood
+  const stepsRef = useRef(new Map())
   const worldRef = useRef(null)
   const navigationRef = useRef(null)
 
@@ -128,9 +132,16 @@ export function FollowingCharacterWorld({
         )
 
         motionStatesRef.current.set(characterId, nextState)
+        // the match is moved on the page a step at a time (lib/match-steps.mjs), not at every frame
+        const beat = beatAt(currentTime, Math.max(0, index))
+        const last = stepsRef.current.get(characterId)
+        if (last?.beat === beat && last.node === character) return
+        const moving = Boolean(last) && Math.hypot(nextState.x - last.x, nextState.y - last.y) > 0.01
+        stepsRef.current.set(characterId, { beat, node: character, x: nextState.x, y: nextState.y })
         const point = getMapPoint(nextState, map)
         character.style.left = `${point.x}%`
         character.style.top = `${point.y}%`
+        character.dataset.step = poseAt(beat, moving)
       })
 
       const activeId = activeCharacterRef.current
@@ -142,6 +153,14 @@ export function FollowingCharacterWorld({
       if (Math.abs(wanted - zoomNow) < 0.0005) zoomNow = wanted
       applyCamera(cameraWorld, viewport, cameraTarget, map, zoomNow)
       cameraWorld.dataset.cameraMode = activeState ? 'following' : 'living-room'
+      // where the followed match stands, in cells of the map, for what depends on the room it is in (RoomSounds)
+      if (activeState) {
+        cameraWorld.dataset.followX = (activeState.x + (map.cellCenter ?? 0)).toFixed(2)
+        cameraWorld.dataset.followY = (activeState.y + (map.cellCenter ?? 0)).toFixed(2)
+      } else {
+        delete cameraWorld.dataset.followX
+        delete cameraWorld.dataset.followY
+      }
 
       frameId = requestAnimationFrame(animate)
     }
@@ -259,6 +278,29 @@ export function FollowingCharacterWorld({
           className: `wandering-character-entity${hasFlameShape ? ' has-flame' : ''}${hasShoe ? ' has-shoe' : ''}`,
           style,
         },
+        // its shadow on the floor: the shape of the match and its shoes, thrown up and to the right from its feet
+        createElement(
+          'span',
+          { className: 'wandering-character-shadow', 'aria-hidden': 'true' },
+          createElement('i', {
+            className: 'wandering-character-shadow-body',
+            style: { '--character-shadow-image': `url(${CUSTOM_MATCH_CHARACTER_SRC})` },
+          }),
+          hasShoe
+            ? createElement('i', {
+                className: 'wandering-character-shadow-shoe',
+                style: {
+                  '--character-shoe-image': `url(${shoeSrc})`,
+                  '--character-shoe-offset-x': SHOE_ATTACH_OFFSETS[shoeIndex] ?? '0%',
+                  '--character-shoe-width': SHOE_WIDTHS[shoeIndex] ?? '73%',
+                },
+              })
+            : null
+        ),
+        // what is on its mind, small over its head
+        characterThoughts[characterId]
+          ? createElement('span', { className: 'wandering-character-thought' }, characterThoughts[characterId])
+          : null,
         flame,
         image,
         head,
