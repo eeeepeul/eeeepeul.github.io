@@ -8101,7 +8101,7 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   margin: 0;
   padding: 12px 20px;
   color: #1b1b1a;
-  background: #d3d5c2;
+  background: #fff;
   font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
   font-size: 18px;
   white-space: nowrap;
