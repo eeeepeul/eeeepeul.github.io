@@ -6115,8 +6115,8 @@ html[data-force-landscape] .stage {
   background: var(--field);
 }
 
-/* a day: its figure, filled black from the bottom as far as --fill (0 to 1); where the bar covers the figure, it is
-   written again in cream, cut to the bar's height */
+/* a day: its figure, filled black from the bottom as far as --fill (0 to 1); the bar hides as much of the figure as it
+   reaches */
 .stage-calendar__day {
   position: relative;
   display: grid;
@@ -6145,24 +6145,6 @@ html[data-force-landscape] .stage {
   font-size: 34px;
   line-height: 1;
   color: var(--ink);
-}
-
-.stage-calendar__day::after {
-  content: attr(data-day);
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-  line-height: 1;
-  color: var(--cream);
-  clip-path: inset(calc((1 - var(--fill, 0)) * 100% + 2px) 6px 2px 6px);
-  pointer-events: none;
-}
-
-.stage-calendar__day.is-full::after {
-  clip-path: inset(2px 6px);
 }
 
 /* ---- box 3: the tool bar of the map (supplied picture: the bar is 73 x 296 there, with one more place under the keys for
