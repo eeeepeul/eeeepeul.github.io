@@ -437,7 +437,7 @@
   height: 17px;
   padding: 0 4px;
   color: #fff;
-  background: var(--muted); /* the home page's middle grey, lighter than the black of the other strips */
+  background: #595a52; /* a deep grey of the home page (its coordinate strip), lighter than the black of the others */
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font-size: 11.6px;
