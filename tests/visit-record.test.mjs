@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { FAKE_DAY_LEAST, FAKE_DAY_MOST, dayBounds, fakeVisitTimes, latestWeekday, monthVisitCounts, visitsOfDay } from '../lib/visit-record.mjs'
+import { FAKE_DAY_LEAST, FAKE_DAY_MOST, STACK_LAYERS, dayBounds, dayStack, fakeVisitTimes, latestWeekday, monthVisitCounts, visitsOfDay } from '../lib/visit-record.mjs'
 import { busyBlocks, visitBars } from '../components/site/StageVisitors.mjs'
 
 const later = new Date(2026, 11, 31, 23, 59).getTime()
@@ -57,4 +57,17 @@ test('each visit is a bar at its time, and a crowd of five or more gets a block'
   const close = [0, 1, 2, 3, 4].map((step) => ({ at: 100 + step * 5, width: 4 }))
   assert.deepEqual(busyBlocks(close), [{ x0: 100, x1: 124 }])
   assert.deepEqual(busyBlocks(close.slice(0, 4)), [])
+})
+
+test('a day’s barcode is stacked upward: a bar for each layer with visits, thicker and marked busy where more came', () => {
+  const [start, end] = dayBounds(2026, 10, 20)
+  const layer = (end - start) / STACK_LAYERS
+  const bars = dayStack([start + 1000, ...Array.from({ length: 6 }, (_, index) => start + 3 * layer + index * 1000), end - 1000], start, end)
+  assert.equal(bars.length, 3)
+  assert.deepEqual(bars.map((bar) => bar.busy), [false, true, false])
+  assert.ok(bars[1].height > bars[0].height)
+  // the earliest lies lowest
+  assert.ok(bars[0].y > bars[1].y && bars[1].y > bars[2].y)
+  assert.ok(bars.every((bar) => bar.y >= bar.from - 1e-9 && bar.y + bar.height <= bar.to + 1e-9 && bar.to <= 100 + 1e-9))
+  assert.deepEqual(dayStack([], start, end), [])
 })

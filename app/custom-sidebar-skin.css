@@ -299,7 +299,7 @@
   --strip: #1b1b1a;
   --line: #151412;
   --pale: #d3d5c2;
-  --accent: #4a4b43;
+  --accent: #967666;
   --muted: #75766c;
   --ink: #1b1b1a;
   --raised: #949684;
@@ -451,6 +451,13 @@
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font-size: 11.6px;
+}
+
+/* while it can be pressed, the key is in the brown of the visitor record's head, as the calendar's */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled) {
+  color: #eae2c4;
+  background: #5e4a42;
+  border-color: #967666;
 }
 
 .second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):hover,

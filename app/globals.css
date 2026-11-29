@@ -6115,8 +6115,8 @@ html[data-force-landscape] .stage {
   background: var(--field);
 }
 
-/* a day: its figure, filled black from the bottom as far as --fill (0 to 1); the bar hides as much of the figure as it
-   reaches */
+/* a day: its figure, and from the bottom as far as --fill (0 to 1) the barcode of the day's visits stacked upward, in
+   the record's black bars and pale blocks; the bars may hide the figure */
 .stage-calendar__day {
   position: relative;
   display: grid;
@@ -6124,19 +6124,22 @@ html[data-force-landscape] .stage {
   overflow: hidden;
 }
 
-.stage-calendar__day::before {
-  content: '';
+.stage-calendar__code {
   position: absolute;
-  right: 6px;
-  bottom: 2px;
   left: 6px;
+  bottom: 2px;
+  display: block;
+  width: calc(100% - 12px);
   height: calc(var(--fill, 0) * 100% - 4px);
-  background: var(--ink);
+  fill: var(--ink);
 }
 
-.stage-calendar__day.is-full::before {
+.stage-calendar__code .stage-calendar__block {
+  fill: #aaa291;
+}
+
+.stage-calendar__day.is-full .stage-calendar__code {
   height: calc(100% - 4px);
-  top: 2px;
 }
 
 .stage-calendar__number {
@@ -6568,10 +6571,12 @@ html[data-force-landscape] .stage {
   rotate: 2.5deg;
 }
 
-/* ---- box 6: the house of red particles (StageModel), turning in the box ---- */
+/* ---- box 6: the house of dots (StageModel), turning on black as the home page's globe of dots ---- */
 .second-stage__box--small-map {
   display: block;
   overflow: hidden;
+  background: #0d0d0d;
+  border-color: #0d0d0d;
 }
 
 .stage-model {
@@ -6682,10 +6687,11 @@ html[data-force-landscape] .stage {
   width: 100%;
   height: 100%;
   padding: 0;
-  color: #e3e4d2;
-  background: #1b1c0a;
-  border: 1px solid #1b1c0a;
+  color: #eae2c4;
+  background: #5e4a42;
+  border: 1px solid #967666;
   border-radius: 0;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font: 10px/12px 'Helvetica Neue', Helvetica, Arial, sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -6696,6 +6702,7 @@ html[data-force-landscape] .stage {
   color: #9a9a9a;
   background: #cfcfcf;
   border-color: #b9b9b9;
+  box-shadow: none;
   cursor: default;
 }
 
