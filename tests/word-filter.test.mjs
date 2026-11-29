@@ -63,3 +63,11 @@ test('both places a visitor writes in say why the words were not taken', () => {
   // the greeting card stays open
   assert.match(welcome, /if \(!saveMyThought\([^)]*\)\) \{[\s\S]*?return\n\s*\}\n\s*setOpen\(false\)/)
 })
+
+test('the box "what\'s on your mind?" holds the words written on the greeting card, and follows them', () => {
+  const sidebar = readFileSync(new URL('../components/site/CustomSidebarContent.mjs', import.meta.url), 'utf8')
+  // on arriving the field takes the words kept in this browser, then follows every later change
+  assert.match(sidebar, /show\(readMyThought\(\)\)\n\s*return subscribeMyThought\(show\)/)
+  // and leaving the field untouched takes nothing
+  assert.match(sidebar, /if \(!changed\.current\) return/)
+})

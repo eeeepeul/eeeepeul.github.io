@@ -1,6 +1,6 @@
 'use client'
 
-import { createElement, useRef, useState, useSyncExternalStore } from 'react'
+import { createElement, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   getAccessories,
   removeAccessory,
@@ -18,7 +18,7 @@ import {
   SHOE_TONES,
   SHOE_WIDTHS,
 } from '../../lib/character-customization.mjs'
-import { FOUL_NOTICE, THOUGHT_LENGTH, cleanThought, saveMyThought } from '../../lib/match-thoughts.mjs'
+import { FOUL_NOTICE, THOUGHT_LENGTH, cleanThought, readMyThought, saveMyThought, subscribeMyThought } from '../../lib/match-thoughts.mjs'
 
 const SPOTS = [
   { id: 'spot-01', label: 'spot 01', tone: '#282828', union: 'union-one' },
@@ -230,17 +230,31 @@ function PatternSetting({ label, value, max = 10 }) {
   )
 }
 
-// "what's on your mind?": what is written here shows over the head of the visitor's match (lib/match-thoughts.mjs). It
-// is taken when 완료 or Enter is pressed, or when the field is left (as when input is pressed).
+// "what's on your mind?": what is written here shows over the head of the visitor's match (lib/match-thoughts.mjs). The
+// field holds the words as they are now, so what was written on the card that greets a visitor on the home page is in it
+// when they arrive. A change is taken when 완료 or Enter is pressed, or when the field is left (as when input is pressed);
+// an emptied field forgets the words.
 function ThoughtBox() {
   const fieldRef = useRef(null)
+  // whether the visitor has changed the field since the words were last put in it or taken from it
+  const changed = useRef(false)
   // words that were not taken are wiped from the field, which says why
   const [refused, setRefused] = useState(false)
+
+  useEffect(() => {
+    const show = (words) => {
+      if (fieldRef.current) fieldRef.current.value = words
+      changed.current = false
+    }
+    show(readMyThought())
+    return subscribeMyThought(show)
+  }, [])
+
   const take = () => {
-    const words = cleanThought(fieldRef.current?.value)
-    if (!words) return
-    const taken = saveMyThought(words)
+    if (!changed.current) return
+    const taken = saveMyThought(cleanThought(fieldRef.current?.value))
     if (!taken) fieldRef.current.value = ''
+    changed.current = false
     setRefused(!taken)
   }
 
@@ -260,7 +274,10 @@ function ThoughtBox() {
       placeholder: refused ? FOUL_NOTICE : "what's on your mind?",
       'aria-label': "what's on your mind?",
       'aria-invalid': refused || undefined,
-      onChange: () => setRefused(false),
+      onChange: () => {
+        changed.current = true
+        setRefused(false)
+      },
       autoComplete: 'off',
       maxLength: THOUGHT_LENGTH,
       onBlur: take,
