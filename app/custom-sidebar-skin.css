@@ -434,8 +434,9 @@
 }
 
 .second-stage .pixel-custom-sidebar .pixel-custom-row-header {
-  height: 17px;
-  padding: 0 4px;
+  flex: 0 0 26px;
+  height: 26px;
+  padding: 0 6px;
   color: #fff;
   background: #595a52; /* a deep grey of the home page (its coordinate strip), lighter than the black of the others */
   border: 1px solid var(--line);
