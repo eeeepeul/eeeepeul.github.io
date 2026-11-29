@@ -8056,3 +8056,103 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   background: #4aa3b4;
   border-color: #4aa3b4;
 }
+
+/* ---- the large Paint window in the drawing pad's colours: pale sage (#d3d5c2) in a black frame with a black title bar,
+   one-pixel black lines, raised keys that sink when chosen, and the board in the pad's lighter shade (#eceddf). Colours
+   and edges only. */
+.paint {
+  --face: #d3d5c2;
+  --light: #eceddf;
+  --shade: #949684;
+  --dark: #151412;
+  --ink: #1b1b1a;
+  border: 3px solid #1b1b1a;
+  box-shadow: 0 0 0 1px #151412, 6px 8px 0 rgba(0, 0, 0, 0.25);
+}
+
+.paint .paint__title {
+  color: #d3d5c2;
+  background: #1b1b1a;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.paint .paint__wbtn,
+.paint .paint__tool,
+.paint .paint__size {
+  background-color: #c0c2ae;
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf, inset -2px -2px 0 #949684;
+}
+
+.paint .paint__colour {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.paint .paint__wbtn:active,
+.paint .paint__tool.is-pressed,
+.paint .paint__size.is-pressed,
+.paint .paint__tool:active:not(:disabled),
+.paint .paint__size:active {
+  background-color: #a9ab98;
+  border-color: #151412;
+  box-shadow: inset 2px 2px 0 #6f7165;
+}
+
+.paint .paint__colour.is-pressed {
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.55), inset -1px -1px 0 #eceddf;
+}
+
+.paint .paint__drop {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf, 2px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.paint .paint__sizes,
+.paint .paint__palette,
+.paint .paint__status span {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf;
+}
+
+.paint .paint__now {
+  background: #eceddf;
+  border: 1px solid #151412;
+}
+
+.paint .paint__now i {
+  border: 1px solid #151412;
+}
+
+.paint .paint__sheet {
+  background: #595a52;
+  border: 1px solid #151412;
+}
+
+.paint .paint__canvas {
+  background-color: #eceddf;
+}
+
+.paint .paint__bar {
+  border: 1px solid #151412;
+}
+
+.paint .paint__sheet::-webkit-scrollbar {
+  background-color: #c0c2ae;
+  background-image: linear-gradient(45deg, #b2b4a0 25%, transparent 25%, transparent 75%, #b2b4a0 75%),
+    linear-gradient(45deg, #b2b4a0 25%, transparent 25%, transparent 75%, #b2b4a0 75%);
+}
+
+.paint .paint__sheet::-webkit-scrollbar-corner {
+  background: #d3d5c2;
+}
+
+.paint .paint__sheet::-webkit-scrollbar-thumb {
+  background: #d3d5c2;
+  border: 1px solid #151412;
+}
+
+.paint .paint__sheet::-webkit-scrollbar-button:single-button {
+  background-color: #d3d5c2;
+  border: 1px solid #151412;
+}
