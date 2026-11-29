@@ -31,6 +31,7 @@ import { StageLoadingDialog } from './StageLoadingDialog.mjs'
 import { StageCdPlayer } from './StageCdPlayer.mjs'
 import { StagePaint } from './StagePaint.mjs'
 import { StagePhoto } from './StagePhoto.mjs'
+import { MapViewportRulers } from './MapViewportRulers.mjs'
 
 const INITIAL_CHARACTER_IDS = Array.from({ length: 6 }, (_, index) => `npc-${index + 1}`)
 const SHARED_CHARACTER_PREFIX = 'shared-character-'
@@ -237,6 +238,8 @@ export function SecondaryLanding({ initialCustomView = false }) {
       }),
       // the sounds of the rooms, heard while the followed match is in them
       createElement(RoomSounds),
+      // the main page's rulers, along the top and the left of the room
+      createElement('div', { className: 'stage-rulers' }, createElement(MapViewportRulers)),
       // box 4-1 of the stage: the pad is there on both pages, not only on the custom one
       createElement(DrawingPad),
       createElement(StageCdPlayer),

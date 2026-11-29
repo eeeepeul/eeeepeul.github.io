@@ -16,10 +16,12 @@ test('the MAP page renders both viewport-edge rulers with coordinate labels', ()
   assert.equal((html.match(/data-ruler-axis="y"/g) ?? []).length, 12)
 })
 
-test('the viewport rulers stay exclusive to the MAP page', () => {
+test('the second page carries the same rulers along the top and the left of its room', () => {
   const html = renderToStaticMarkup(createElement(SecondaryLanding))
 
-  assert.doesNotMatch(html, /map-viewport-rulers/)
+  assert.match(html, /class="stage-rulers"><div class="map-viewport-rulers"[^>]*aria-hidden="true"/)
+  assert.equal((html.match(/data-ruler-axis="x"/g) ?? []).length, 20)
+  assert.equal((html.match(/data-ruler-axis="y"/g) ?? []).length, 12)
 })
 
 test('the top ruler keeps coordinate text separate from its major tick marks', () => {

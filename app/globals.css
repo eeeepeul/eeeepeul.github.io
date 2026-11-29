@@ -8225,3 +8225,103 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   background: #a9ab98;
   box-shadow: inset 2px 2px 0 #6f7165;
 }
+
+/* ---- the second pages: the main page's rulers along the top and the left of the room, in the stage's own pixels (the
+   marks as far apart for the ruler's width as on the main page, in the colours it shows there) ---------------------- */
+.second-stage .stage-rulers {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.second-stage .stage-rulers .map-viewport-rulers {
+  --map-ruler-thickness: 18px;
+  position: absolute;
+  inset: 0;
+  color: #2a2a28;
+}
+
+.second-stage .stage-rulers :is(.map-viewport-ruler--top, .map-viewport-ruler--left, .map-viewport-ruler__corner) {
+  box-sizing: border-box;
+  background: #e2e3d7;
+  border: 0 solid #2a2a28;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--top {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--map-ruler-thickness);
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  border-width: 2px 0;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--top .map-viewport-ruler__label:nth-child(n) {
+  display: block;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--left {
+  top: var(--map-ruler-thickness);
+  bottom: 0;
+  left: 0;
+  width: var(--map-ruler-thickness);
+  border-width: 0 2px;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler__corner {
+  width: var(--map-ruler-thickness);
+  height: var(--map-ruler-thickness);
+  border-width: 2px;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--top::before {
+  height: 6px;
+  background: repeating-linear-gradient(to right, transparent 0 7px, #2a2a28 7px 9px);
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--top::after {
+  height: 9px;
+  background: repeating-linear-gradient(to right, transparent 0 43px, #2a2a28 43px 45px);
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--left::before {
+  width: 6px;
+  background: repeating-linear-gradient(to bottom, transparent 0 7px, #2a2a28 7px 9px);
+}
+
+.second-stage .stage-rulers .map-viewport-ruler--left::after {
+  width: 9px;
+  background: repeating-linear-gradient(to bottom, transparent 0 43px, #2a2a28 43px 45px);
+}
+
+.second-stage .stage-rulers :is(.map-viewport-ruler__value, .map-viewport-ruler__value--top) {
+  color: #2a2a28;
+  font-size: 9px;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler__value {
+  top: 4px;
+  left: 2px;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler__value--top {
+  top: 2px;
+  left: 4px;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler__major-tick {
+  height: 2px;
+  background: #2a2a28;
+}
+
+.second-stage .stage-rulers .map-viewport-ruler__major-tick--top {
+  width: 2px;
+  height: 100%;
+}
+
+/* the tool bar stands inside the rulers */
+.second-stage__box--tools {
+  translate: 18px 18px;
+}
