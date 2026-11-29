@@ -5773,7 +5773,8 @@ html[data-force-landscape] .stage {
   min-height: 0;
   padding: 0;
   overflow: hidden;
-  background: #e4e4e4;
+  /* the home page's dark ground (.stage-shell), so the two pages stand on the same */
+  background: #1b1b1a;
 }
 
 .second-stage__frame {
@@ -5800,7 +5801,7 @@ html[data-force-landscape] .stage {
   width: 2000px;
   height: 1125px;
   overflow: hidden;
-  background: #ececec;
+  background: #1b1b1a;
   transform: scale(var(--stage-scale));
   transform-origin: 0 0;
 }
@@ -5814,9 +5815,14 @@ html[data-force-landscape] .stage {
   border: 1px solid #b9b9b9;
 }
 
-.second-stage__box--top-bar,
 .second-stage__box--status-bar {
   background: #eeeeee;
+}
+
+/* box 1, the strip along the top, holds nothing yet: it is only the dark ground, with no edge and no number */
+.second-stage__canvas .second-stage__box--top-bar {
+  background: transparent;
+  border: 0;
 }
 
 /* the number of a box, in its middle */

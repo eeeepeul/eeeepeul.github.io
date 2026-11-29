@@ -11,8 +11,8 @@ import { StageToolBar } from './StageToolBar.mjs'
 // supplied layout, fitted to the window and kept in its proportion (the room, the right panel and the rest
 // grow and shrink together). The room, the page links, the house button, the drawing pad and the right panel are
 // the ones the page always had, in the same places of the room; here they only take the new proportions.
-// The left side (calendar, tools, panels, satellite, small map) and the bar along the top are plain boxes for now, each
-// in its place, to be filled later; the bar along the bottom is the status bar (StageRoomStatus).
+// The page stands on the home page's dark ground. The bar along the top is empty (only the ground, with no number); the
+// bar along the bottom is the status bar (StageRoomStatus).
 export const SECOND_STAGE = { width: 2000, height: 1125 }
 
 // the boxes, in stage pixels: [class, left, top, width, height, number]. Each shows its number so it can be talked
@@ -75,6 +75,8 @@ export function SecondStage({ children, houseHref, houseLabel }) {
             ? createElement(StageShelfInput)
             : name === 'status-bar'
             ? createElement(StageRoomStatus)
+            : name === 'top-bar'
+            ? null
             : createElement('b', { className: 'second-stage__number' }, number)
         )
       ),

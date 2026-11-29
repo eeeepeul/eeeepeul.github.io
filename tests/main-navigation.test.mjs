@@ -33,6 +33,8 @@ test('renders the second page with six NPCs and a character-add control', async 
   // every box shows its number: 1, 2, 3, 4-1, 4-2, 5, 6, 7 (the panels, 4, are in two: the upper two thirds and the lower third)
   assert.equal((html.match(/data-stage-box="[\d-]+"/g) || []).length, 8)
   assert.match(html, /data-stage-box="4-1"[^>]*><b class="second-stage__number">4-1<\/b>/)
+  // box 1, the strip along the top, is empty: no number stands in it
+  assert.match(html, /data-stage-box="1"[^>]*><\/div>/)
   // 4-2 holds the shelf of saved drawings, and box 5 its input key, so these two show no number
   assert.match(html, /data-stage-box="4-2"[^>]*><div class="drawing-shelf"/)
   assert.match(html, /data-stage-box="5"[^>]*><button[^>]*class="drawing-shelf-input"/)
