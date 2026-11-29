@@ -436,8 +436,8 @@
 .second-stage .pixel-custom-sidebar .pixel-custom-row-header {
   height: 17px;
   padding: 0 4px;
-  color: var(--pale);
-  background: var(--strip);
+  color: #fff;
+  background: var(--muted); /* the home page's middle grey, lighter than the black of the other strips */
   border: 1px solid var(--line);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font-size: 11.6px;
