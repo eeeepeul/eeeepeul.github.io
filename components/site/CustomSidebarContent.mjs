@@ -12,7 +12,7 @@ import { FLAME_COLOR_TONES, MATCH_COLOR_TONES } from '../../lib/character-custom
 import { MATCH_FRAME } from '../../lib/match-figure-frame.mjs'
 import { CHOICES, FACE_CHOICES, FLAME_CHOICES, choiceOf, faceCloseSrc, flameCloseSrc, shoeCloseSrc } from '../../lib/match-parts.mjs'
 import { MatchFigure } from './MatchFigure.mjs'
-import { FOUL_NOTICE, THOUGHT_LENGTH, cleanThought, readMyThought, saveMyThought, subscribeMyThought } from '../../lib/match-thoughts.mjs'
+import { FOUL_NOTICE, REQUIRED_NOTICE, THOUGHT_LENGTH, cleanThought, readMyThought, saveMyThought, subscribeMyThought } from '../../lib/match-thoughts.mjs'
 
 const SPOTS = [
   { id: 'spot-01', label: 'spot 01', tone: '#282828', union: 'union-one' },
@@ -222,9 +222,10 @@ function PatternSetting({ label, value, max = 10 }) {
 
 // "what's on your mind?": what is written here shows over the head of the visitor's match (lib/match-thoughts.mjs). The
 // field holds the words as they are now, so what was written on the card that greets a visitor on the home page is in it
-// when they arrive. A change is taken when 완료 or Enter is pressed, or when the field is left (as when input is pressed);
-// an emptied field forgets the words.
-function ThoughtBox() {
+// when they arrive. What is written is saved only when 완료 (or Enter) is pressed; saving an emptied field forgets the
+// words. A match is put in only with saved words: asked then (`askRef`), an empty field says that the words must be
+// written and takes the cursor, and words not yet saved make the 완료 key blink.
+function ThoughtBox({ askRef }) {
   const fieldRef = useRef(null)
   // whether the visitor has changed the field since the words were last put in it or taken from it
   const changed = useRef(false)
@@ -232,11 +233,37 @@ function ThoughtBox() {
   const [refused, setRefused] = useState(false)
   // whether the field holds any letters: only then does the finishing key show itself live, as the INPUT key does
   const [filled, setFilled] = useState(false)
+  // whether a match was to be put in with nothing written
+  const [missing, setMissing] = useState(false)
+  // how many times a match was to be put in with words not yet saved: each makes the finishing key blink anew
+  const [nudged, setNudged] = useState(0)
+  const keyRef = useRef(null)
+
+  // asked before a match is put in: true if the words in the field are saved ones
+  useEffect(() => {
+    if (!askRef) return undefined
+    askRef.current = () => {
+      const written = cleanThought(fieldRef.current?.value)
+      if (!written) {
+        setMissing(true)
+        fieldRef.current?.focus()
+        return false
+      }
+      if (written === readMyThought()) return true
+      setNudged((count) => count + 1)
+      keyRef.current?.focus()
+      return false
+    }
+    return () => {
+      askRef.current = null
+    }
+  }, [askRef])
 
   useEffect(() => {
     const show = (words) => {
       if (fieldRef.current) fieldRef.current.value = words
       setFilled(Boolean(words?.trim()))
+      if (words?.trim()) setMissing(false)
       changed.current = false
     }
     show(readMyThought())
@@ -257,7 +284,7 @@ function ThoughtBox() {
   return createElement(
     'form',
     {
-      className: `pixel-sidebar-question${refused ? ' is-refused' : ''}${filled ? ' has-words' : ''}`,
+      className: `pixel-sidebar-question${refused ? ' is-refused' : ''}${missing ? ' is-missing' : ''}${filled ? ' has-words' : ''}`,
       onSubmit: (event) => {
         event.preventDefault()
         take()
@@ -267,19 +294,23 @@ function ThoughtBox() {
     createElement('input', {
       ref: fieldRef,
       type: 'text',
-      placeholder: refused ? FOUL_NOTICE : "what's on your mind?",
+      placeholder: refused ? FOUL_NOTICE : missing ? REQUIRED_NOTICE : "what's on your mind?",
       'aria-label': "what's on your mind?",
-      'aria-invalid': refused || undefined,
+      'aria-invalid': refused || missing || undefined,
       onChange: (event) => {
         changed.current = true
         setFilled(Boolean(event.target.value.trim()))
         setRefused(false)
+        setMissing(false)
       },
       autoComplete: 'off',
       maxLength: THOUGHT_LENGTH,
-      onBlur: take,
     }),
-    createElement('button', { type: 'submit' }, createElement('i', null, '완료'))
+    createElement(
+      'button',
+      { ref: keyRef, type: 'submit' },
+      createElement('i', { key: nudged, className: nudged ? 'is-nudged' : undefined }, '완료')
+    )
   )
 }
 
@@ -291,7 +322,7 @@ const HEAD_CLOSE = Object.freeze({
   transform: `translateX(-${((HEAD.left + HEAD.right) / 2) * 100}%)`,
 })
 
-export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeIndex, flameColorIndex, flameShapeIndex }) {
+export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeIndex, flameColorIndex, flameShapeIndex, askRef }) {
   const customization = {
     'match-color': matchColorIndex,
     expression: expressionIndex,
@@ -308,7 +339,7 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
   return createElement(
     'section',
     { className: 'pixel-sidebar-preview', 'aria-label': '오늘 어떤가요' },
-    createElement(ThoughtBox),
+    createElement(ThoughtBox, { askRef }),
     createElement(
       'div',
       { className: 'pixel-sidebar-preview-frame' },
@@ -461,7 +492,12 @@ export function CustomSidebarContent({ onInput }) {
   const handleCustomSelect = (sectionKey, itemIndex) => {
     setSelectedOptions((current) => ({ ...current, [sectionKey]: itemIndex }))
   }
-  const handleInput = () => onInput?.(selectedOptions)
+  const askThoughtRef = useRef(null)
+  // a match is not put in without its words
+  const handleInput = () => {
+    if (askThoughtRef.current && !askThoughtRef.current()) return
+    onInput?.(selectedOptions)
+  }
 
   return createElement(
     'div',
@@ -474,6 +510,7 @@ export function CustomSidebarContent({ onInput }) {
       shoeIndex: selectedOptions.shoes,
       flameColorIndex: selectedOptions['flame-color'],
       flameShapeIndex: selectedOptions['flame-shape'],
+      askRef: askThoughtRef,
     }),
     createElement(
       'div',

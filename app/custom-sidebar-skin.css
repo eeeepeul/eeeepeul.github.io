@@ -582,3 +582,26 @@
   border-color: #5e4a42;
   box-shadow: inset 0 0 0 2px #967666;
 }
+
+/* when the field has something to say (words not taken, or none written when a match is to be put in), it says it in a
+   dark red that reads on its pale face */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question:is(.is-refused, .is-missing) input::placeholder {
+  color: #9c3217;
+}
+
+/* a match was to be put in with words not yet saved: the finishing key blinks, to be pressed first */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words i.is-nudged {
+  animation: pixel-question-nudge 0.32s steps(1, end) 4;
+}
+
+@keyframes pixel-question-nudge {
+  0% {
+    color: #151412;
+    background: #eae2c4;
+  }
+
+  50% {
+    color: #eae2c4;
+    background: #5e4a42;
+  }
+}
