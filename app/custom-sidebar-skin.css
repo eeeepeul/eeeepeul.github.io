@@ -306,3 +306,169 @@
   border-color: #e8e8da;
   box-shadow: inset 0 0 0 2px var(--red);
 }
+
+/* ---- the panel of the second pages as a close-set grid (supplied picture): an olive ground, black one-pixel lines round
+   every group and every choice, small dark title strips with pale lettering, the choices side by side. Drawn at the
+   stage's own size (no longer drawn small and enlarged), so its lettering is the size of the home page's (11.6). */
+.second-stage .pixel-custom-sidebar {
+  --k: 1;
+  --ground: #787446;
+  --box: #78723c;
+  --light: #8d8858;
+  --strip: #494628;
+  --line: #080801;
+  --pale: #e6e0b0;
+  --accent: #c23a22;
+  --ink: #191603;
+  width: 410px;
+  height: 100%;
+  padding: 3px;
+  gap: 3px;
+  color: var(--ink);
+  background: var(--ground);
+  font-size: 11.6px;
+}
+
+.second-stage .color-panel:has(.pixel-custom-sidebar) {
+  background: #787446;
+  box-shadow: inset 0 0 0 1px #080801;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo {
+  flex: 0 0 40px;
+  height: 40px;
+  align-items: center;
+  padding: 0 3px;
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-logo-mark {
+  width: 56px;
+  height: 32px;
+}
+
+/* the character's box takes the height the rows below leave */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-preview {
+  flex: 1 1 300px;
+  height: auto;
+  min-height: 260px;
+  padding: 3px;
+  gap: 3px;
+  grid-template-rows: 26px minmax(0, 1fr);
+  background: var(--ground);
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question {
+  height: 26px;
+  padding: 0 2px 0 7px;
+  color: var(--ink);
+  background: var(--pale);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  font-size: 11.6px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question input {
+  font-size: 11.6px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question input::placeholder {
+  color: #6a6740;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question i {
+  width: 36px;
+  height: 20px;
+  color: var(--pale);
+  background: var(--strip);
+  border: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-preview-frame {
+  background: var(--light);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-character {
+  transform: translate(-50%, -50%) scale(1.9);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-tool-stack {
+  top: 3px;
+  right: 3px;
+  gap: 3px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-tool-stack span,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-avatar-small {
+  background: var(--box);
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-custom-list {
+  flex: 0 0 auto;
+  margin-top: 0;
+  gap: 3px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-row {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-row-header {
+  height: 17px;
+  padding: 0 4px;
+  color: var(--pale);
+  background: var(--strip);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  font-size: 11.6px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch-track {
+  gap: 3px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch,
+.second-stage .pixel-custom-sidebar .pixel-shoe-swatch {
+  height: 62px;
+  background-color: var(--box);
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 var(--light);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-custom-swatch.is-selected {
+  border-color: var(--line);
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px var(--pale);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input {
+  flex: 0 0 30px;
+  height: 30px;
+  margin-top: 0;
+  color: var(--pale);
+  background: var(--accent);
+  border: 1px solid var(--line);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+  font-size: 11.6px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):hover,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:not(:disabled):focus-visible {
+  color: #fff;
+  background: #d9482e;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-input:disabled {
+  color: #a59f68;
+  background: var(--strip);
+}

@@ -27,7 +27,7 @@ const SPOTS = [
   { id: 'spot-04', label: 'spot 04', tone: '#d7d7d7', union: 'union-four' },
 ]
 
-const CUSTOM_PAGE_SIZE = 4
+const CUSTOM_PAGE_SIZE = 6 // six choices to a row: every row shows all it has, with nothing to page through
 const SWATCH_GAP = 3 // px; the same as the gap of .pixel-custom-swatch-track
 const MATCH_CHARACTER_SRC = assetPath('media/match-character.svg')
 const MATCH_CHARACTER_HEAD_SRC = assetPath('media/match-character-head.svg')

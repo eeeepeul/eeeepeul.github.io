@@ -140,21 +140,27 @@ test('fits every flame shape inside its swatch without clipping the source artwo
   assert.match(GLOBAL_STYLES, /\.pixel-flame-shape\s*\{[^}]*max-height:\s*42px/s)
 })
 
-test('keeps four swatches visible when paging the five flame shapes', () => {
+test('a row shows up to six choices, so the five flame shapes and the six expressions stand in one row each', () => {
   assert.deepEqual(getCustomRowLayout(5, 1), {
-    firstItemIndex: 1,
+    firstItemIndex: 0,
     trackWidth: '100%',
-    trackOffset: 'calc(-25% - 0.75px)',
-    swatchBasis: 'calc((100% - 9px) / 4)',
+    trackOffset: '0%',
+    swatchBasis: 'calc((100% - 12px) / 5)',
+  })
+  assert.deepEqual(getCustomRowLayout(6, 1), {
+    firstItemIndex: 0,
+    trackWidth: '100%',
+    trackOffset: '0%',
+    swatchBasis: 'calc((100% - 15px) / 6)',
   })
 })
 
-test('pages six expressions by one full card-and-gap step per hidden card', () => {
-  assert.deepEqual(getCustomRowLayout(6, 1), {
+test('pages a longer row by one full card-and-gap step per hidden card', () => {
+  assert.deepEqual(getCustomRowLayout(8, 1), {
     firstItemIndex: 2,
     trackWidth: '100%',
-    trackOffset: 'calc(-50% - 1.5px)',
-    swatchBasis: 'calc((100% - 9px) / 4)',
+    trackOffset: `calc(-${(2 / 6) * 100}% - 1px)`,
+    swatchBasis: 'calc((100% - 15px) / 6)',
   })
 })
 
