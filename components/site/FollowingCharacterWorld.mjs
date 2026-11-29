@@ -14,12 +14,13 @@ import {
 } from '../../lib/character-customization.mjs'
 import { HOUSE_INTERIOR_MAP } from '../../lib/house-interior-map.mjs'
 import {
-  advanceWanderState,
   createInteriorNavigation,
   createWanderState,
 } from '../../lib/house-interior-navigation.mjs'
 import { beatAt, poseAt } from '../../lib/match-steps.mjs'
 import { scatterCell } from '../../lib/match-scatter.mjs'
+import { START_WAIT, freePlaceNear, walkAmongOthers } from '../../lib/match-walk.mjs'
+import { liftWords } from '../../lib/word-layout.mjs'
 
 const LIVING_ROOM_CAMERA_FOCUS = { x: 31, y: 24 }
 // Where the camera looks while no match is being followed: the part of the house picture of the supplied view (the
@@ -61,6 +62,32 @@ const applyCamera = (cameraWorld, viewport, target, map, zoom = 1) => {
   cameraWorld.dataset.viewY = (((viewportHeight / 2 - y) / shownHeight) * map.height).toFixed(1)
 }
 
+// Raises the words of any match whose words would lie over another's (lib/word-layout.mjs). All in the page's own
+// pixels, before the camera enlarges them.
+const keepWordsApart = (nodes) => {
+  const boxes = []
+  nodes.forEach((node, id) => {
+    const words = node.querySelector?.('.wandering-character-thought')
+    if (!words) return
+    // a match stands on its feet: it is drawn half its width to the left of its place and nearly all its height above
+    boxes.push({
+      id,
+      words,
+      left: node.offsetLeft - words.offsetWidth / 2,
+      top: node.offsetTop - node.offsetHeight * 0.96 + words.offsetTop,
+      width: words.offsetWidth,
+      height: words.offsetHeight,
+      lift: Number(words.dataset.lift) || 0,
+    })
+  })
+  const lifts = liftWords(boxes)
+  boxes.forEach(({ id, words }) => {
+    const lift = Math.round(lifts.get(id))
+    words.dataset.lift = String(lift)
+    words.style.translate = lift ? `0 ${-lift}px` : ''
+  })
+}
+
 export function FollowingCharacterWorld({
   activeCharacterId,
   characterIds,
@@ -97,30 +124,46 @@ export function FollowingCharacterWorld({
     let previousTime = performance.now()
     let zoomNow = getRoomZoom()
 
-    const getInitialPosition = (characterId) => {
-      // the visitor's own match starts where the camera finds it (in the house picture, the front corridor)
-      if (characterId === activeCharacterRef.current) {
-        return navigation.resolveWalkableCell(map.startCell ?? LIVING_ROOM_CAMERA_FOCUS)
+    // one that has left the house is forgotten: should it come back, it finds a free place anew
+    for (const id of [...motionStatesRef.current.keys()]) {
+      if (!characterIds.includes(id)) {
+        motionStatesRef.current.delete(id)
+        stepsRef.current.delete(id)
       }
-      // every other somewhere of its own, away from those already in the house (lib/match-scatter.mjs)
-      const taken = characterIds.map((id) => motionStatesRef.current.get(id)).filter(Boolean)
-      return scatterCell(navigation.walkableCells, taken)
+    }
+
+    // where the other matches in the house stand
+    const placesBut = (characterId) =>
+      characterIds.filter((id) => id !== characterId).map((id) => motionStatesRef.current.get(id)).filter(Boolean)
+
+    const getInitialState = (characterId) => {
+      // the visitor's own match starts where the camera finds it (in the house picture, the front corridor), at once
+      if (characterId === activeCharacterRef.current) {
+        const wanted = navigation.resolveWalkableCell(map.startCell ?? LIVING_ROOM_CAMERA_FOCUS)
+        return createWanderState(freePlaceNear(wanted, navigation, placesBut(characterId)), Math.random)
+      }
+      // every other somewhere of its own, away from those already in the house (lib/match-scatter.mjs), and sets out when
+      // it likes (lib/match-walk.mjs)
+      const taken = placesBut(characterId)
+      return { ...createWanderState(scatterCell(navigation.walkableCells, taken), Math.random), rest: Math.random() * START_WAIT }
     }
 
     const animate = (currentTime) => {
       const deltaSeconds = Math.min(0.05, Math.max(0, (currentTime - previousTime) / 1000))
       previousTime = currentTime
 
+      let stepped = false
       characterNodesRef.current.forEach((character, characterId) => {
         const index = characterIds.indexOf(characterId)
-        const previousState =
-          motionStatesRef.current.get(characterId) ?? createWanderState(getInitialPosition(characterId), Math.random)
-        const nextState = advanceWanderState(
+        const previousState = motionStatesRef.current.get(characterId) ?? getInitialState(characterId)
+        // it walks on among the others, passing them freely but not going along with one
+        const nextState = walkAmongOthers(
           previousState,
           navigation,
           deltaSeconds,
-          previousState.random ?? Math.random,
-          map.walkSpeed
+          map.walkSpeed,
+          placesBut(characterId),
+          previousState.random ?? Math.random
         )
 
         motionStatesRef.current.set(characterId, nextState)
@@ -134,7 +177,9 @@ export function FollowingCharacterWorld({
         character.style.left = `${point.x}%`
         character.style.top = `${point.y}%`
         character.dataset.step = poseAt(beat, moving)
+        stepped = true
       })
+      if (stepped) keepWordsApart(characterNodesRef.current)
 
       // (a match that has left the house is not followed)
       const activeId = characterIds.includes(activeCharacterRef.current) ? activeCharacterRef.current : null

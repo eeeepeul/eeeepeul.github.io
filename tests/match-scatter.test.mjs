@@ -33,7 +33,7 @@ test('the first one may stand anywhere, and the places differ from one visit to 
 
 test('the page places a new match that way, and the visitor’s own at the start', () => {
   const world = readFileSync(new URL('../components/site/FollowingCharacterWorld.mjs', import.meta.url), 'utf8')
-  assert.match(world, /characterId === activeCharacterRef\.current\) \{\s*return navigation\.resolveWalkableCell\(map\.startCell/)
-  assert.match(world, /return scatterCell\(navigation\.walkableCells, taken\)/)
+  assert.match(world, /characterId === activeCharacterRef\.current\) \{\s*const wanted = navigation\.resolveWalkableCell\(map\.startCell/)
+  assert.match(world, /createWanderState\(scatterCell\(navigation\.walkableCells, taken\)/)
   assert.doesNotMatch(world, /spawnCells|DEFAULT_CHARACTER_CELLS/)
 })
