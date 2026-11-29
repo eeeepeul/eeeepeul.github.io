@@ -45,13 +45,13 @@ function drawWave(canvas, peaks, progress) {
   context.clearRect(0, 0, width, height)
   const middle = height / 2
   const barWidth = width / BINS
-  context.fillStyle = '#dcdccd'
+  context.fillStyle = '#d3d5c2'
   for (let index = 0; index < BINS; index += 1) {
     const half = Math.max(1, (peaks ? peaks[index] : 0) * middle * 0.72)
     context.fillRect(index * barWidth, middle - half, Math.max(1, barWidth - 0.6), half * 2)
   }
   const at = Math.round(Math.min(1, Math.max(0, progress)) * (width - 2))
-  context.fillStyle = '#f4f4ea'
+  context.fillStyle = '#ffffff'
   context.fillRect(at, 0, 2, height)
 }
 

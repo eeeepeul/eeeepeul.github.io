@@ -7917,3 +7917,98 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   background-color: #d3d5c2;
   border: 1px solid #151412;
 }
+
+/* ---- the Loading window and the CD Player in the Paint window's colours: pale sage in a black frame with a black title
+   bar, one-pixel black lines, raised keys that sink when pressed. Colours and edges only. */
+.stage-loading__window,
+.cd-player {
+  --face: #d3d5c2;
+  --light: #eceddf;
+  --shade: #949684;
+  --dark: #151412;
+  --ink: #1b1b1a;
+  border: 3px solid #1b1b1a;
+  box-shadow: 0 0 0 1px #151412, 6px 8px 0 rgba(0, 0, 0, 0.25);
+}
+
+.stage-loading__window .stage-loading__title,
+.cd-player .cd-player__title {
+  color: #d3d5c2;
+  background: #1b1b1a;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.stage-loading__window .stage-loading__x,
+.stage-loading__window .stage-loading__key,
+.cd-player .cd-player__wbtn,
+.cd-player .cd-player__key {
+  background-color: #c0c2ae;
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf, inset -2px -2px 0 #949684;
+}
+
+.stage-loading__window .stage-loading__x:active,
+.stage-loading__window .stage-loading__key:active:not(:disabled),
+.cd-player .cd-player__wbtn:active,
+.cd-player .cd-player__key:active {
+  background-color: #a9ab98;
+  border-color: #151412;
+  box-shadow: inset 2px 2px 0 #6f7165;
+}
+
+.stage-loading__window .stage-loading__key--default {
+  outline: 1px solid #151412;
+}
+
+.stage-loading__window .stage-loading__key:disabled {
+  color: #75766c;
+}
+
+.stage-loading__window .stage-loading__bar {
+  background: #eceddf;
+  border: 1px solid #151412;
+}
+
+.stage-loading__window .stage-loading__bar i.is-lit {
+  background: #595a52;
+}
+
+.cd-player .cd-player__drop {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf, 2px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.cd-player .cd-player__display {
+  background: #595a52;
+  border: 1px solid #151412;
+}
+
+.cd-player .cd-player__wave {
+  background: #595a52;
+}
+
+.cd-player .cd-player__keys,
+.cd-player .cd-player__status span {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf;
+}
+
+.cd-player .cd-player__slider {
+  background-color: #c0c2ae;
+  background-image: linear-gradient(45deg, #b2b4a0 25%, transparent 25%, transparent 75%, #b2b4a0 75%),
+    linear-gradient(45deg, #b2b4a0 25%, transparent 25%, transparent 75%, #b2b4a0 75%);
+}
+
+.cd-player .cd-player__slider::-webkit-slider-thumb {
+  background: #d3d5c2;
+  border: 1px solid #151412;
+}
+
+.cd-player .cd-player__slider::-moz-range-thumb {
+  background: #d3d5c2;
+  border: 1px solid #151412;
+}
+
+.cd-player .cd-player__disc {
+  background: radial-gradient(circle, #151412 0 2px, #eceddf 3px 6px, #949684 7px 8px);
+}
