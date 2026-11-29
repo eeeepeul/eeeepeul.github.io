@@ -13,7 +13,9 @@ import {
 import { getSharedCharacterStore } from '../../lib/supabase-browser.mjs'
 import { getAccessories } from '../../lib/character-accessories.mjs'
 import {
+  drawForSilent,
   drawThoughts,
+  isFromBeforeOpening,
   readMatchThoughts,
   readMyThought,
   rememberMatchThought,
@@ -49,6 +51,12 @@ export function SecondaryLanding({ initialCustomView = false }) {
   const [characterCustomizations, setCharacterCustomizations] = useState({})
   // the matches in the house: twelve at most, npcs leaving first (lib/character-cap.mjs)
   const housedIds = useMemo(() => capCharacters(characterIds), [characterIds])
+  // the shared matches made before the official opening: npcs too, each showing a line of the list
+  const [earlyIds, setEarlyIds] = useState([])
+  useEffect(() => {
+    const npcs = housedIds.filter((id) => INITIAL_CHARACTER_IDS.includes(id) || earlyIds.includes(id))
+    setCharacterThoughts((current) => drawForSilent(current, npcs))
+  }, [housedIds, earlyIds])
   // What was drawn and put on the match, worn by the characters this visitor added.
   const [characterAccessories, setCharacterAccessories] = useState({})
   // the words over the matches' heads (lib/match-thoughts.mjs)
@@ -123,6 +131,7 @@ export function SecondaryLanding({ initialCustomView = false }) {
       getSinceMs: () => Date.now() - SHARED_CHARACTER_WINDOW_MS,
       onCharacters: (characters) => {
         const remoteIds = characters.map(({ id }) => `${SHARED_CHARACTER_PREFIX}${id}`)
+        setEarlyIds(characters.filter(isFromBeforeOpening).map(({ id }) => `${SHARED_CHARACTER_PREFIX}${id}`))
         setCharacterIds((currentIds) => [
           ...currentIds.filter((id) => !id.startsWith(SHARED_CHARACTER_PREFIX)),
           ...remoteIds,
