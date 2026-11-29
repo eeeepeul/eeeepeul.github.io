@@ -105,3 +105,11 @@ test('the calendar knows how many days each month has', async () => {
   assert.equal(getDaysInMonth(2026, 1), 28)
   assert.equal(getDaysInMonth(2028, 1), 29)
 })
+
+test('a day’s face is the darker the more visitors it had, in four steps over an empty one', async () => {
+  const { SHADE_LIMITS, shadeLevel } = await import('../lib/calendar-visitors.mjs')
+  assert.equal(shadeLevel(0), 0)
+  assert.equal(shadeLevel(0.04), 1)
+  assert.deepEqual(SHADE_LIMITS.map((limit) => shadeLevel(limit)), [2, 3, 4])
+  assert.equal(shadeLevel(1), 4)
+})

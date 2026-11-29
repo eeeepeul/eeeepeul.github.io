@@ -1,15 +1,15 @@
 'use client'
 
 import { createElement, useEffect, useRef, useState } from 'react'
-import { getDayFills } from '../../lib/calendar-visitors.mjs'
+import { getDayFills, shadeLevel } from '../../lib/calendar-visitors.mjs'
 import { monthVisitCounts } from '../../lib/visit-record.mjs'
 import { useSharedVisits } from './useSharedVisits.mjs'
 
 // Box 2 of the second pages, in the look of the classic Windows date picker (supplied picture), in the colours of the
 // main screen: a month box (the month in plain ink, with its drop-down key that opens the list of the twelve months) and
 // a year box (with its two small keys, one year up and one year down), under them a field with the days in five
-// columns. Under each day's figure stands a solid black rectangle, as high as that day's visitors reach
-// (lib/calendar-visitors.mjs).
+// columns. Each day's square is one face of colour, the darker the more visitors that day had (four steps,
+// shadeLevel in lib/calendar-visitors.mjs), with its figure in the middle.
 // It is drawn 344 x 636 and made to fit its box (see .stage-calendar in globals.css).
 // A day's visitors are the real visits together with a made-up crowd (lib/visit-record.mjs), the same number the home
 // page's visitor record shows for that day; days to come are empty. It opens on the present month.
@@ -147,6 +147,7 @@ export function StageCalendar() {
             'data-day': day,
             'data-visitors': count,
             style: { '--fill': fill },
+            'data-level': shadeLevel(fill),
             'aria-label': `${day}일, 방문자 ${count}명`,
           },
           createElement('span', { className: 'stage-calendar__number', 'aria-hidden': 'true' }, day)

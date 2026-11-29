@@ -6108,31 +6108,36 @@ html[data-force-landscape] .stage {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   grid-auto-rows: 1fr;
-  gap: 0;
+  gap: 4px;
   margin: 0;
-  padding: 6px 4px;
+  padding: 6px;
   list-style: none;
   background: var(--field);
 }
 
-/* a day: its figure at the top, and under it a solid black rectangle standing on the square's lower edge, as high as
-   --fill (0 to 1) of the room the figure leaves */
+/* a day: one face of colour with its figure in the middle, in the visitor record's beige, brown and black, the darker
+   the more visitors (data-level 0 for nobody, then four steps); on the two darkest the figure is cream */
 .stage-calendar__day {
   position: relative;
   display: grid;
-  align-content: start;
-  justify-items: center;
-  padding-top: 6px;
+  place-items: center;
   overflow: hidden;
+  background: #cfcab8;
 }
 
-.stage-calendar__day::before {
-  content: '';
-  position: absolute;
-  right: 7px;
-  bottom: 4px;
-  left: 7px;
-  height: calc((100% - 46px) * var(--fill, 0));
+.stage-calendar__day[data-level='1'] {
+  background: #b6b09d;
+}
+
+.stage-calendar__day[data-level='2'] {
+  background: #8f8878;
+}
+
+.stage-calendar__day[data-level='3'] {
+  background: #5e4a42;
+}
+
+.stage-calendar__day[data-level='4'] {
   background: var(--ink);
 }
 
@@ -6142,6 +6147,10 @@ html[data-force-landscape] .stage {
   font-size: 34px;
   line-height: 1;
   color: var(--ink);
+}
+
+.stage-calendar__day:is([data-level='3'], [data-level='4']) .stage-calendar__number {
+  color: var(--cream);
 }
 
 /* ---- box 3: the tool bar of the map (supplied picture: the bar is 73 x 296 there, with one more place under the keys for
