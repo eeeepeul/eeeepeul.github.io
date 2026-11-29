@@ -5592,7 +5592,8 @@ html[data-force-landscape] .stage {
   top: 24px;
   z-index: 0;
   width: 1412px;
-  height: 1058px;
+  /* right down to the bottom bar, so no empty strip shows between the house and it */
+  height: 1076px;
   min-height: 0;
 }
 
