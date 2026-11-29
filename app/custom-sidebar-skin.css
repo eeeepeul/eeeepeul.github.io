@@ -195,15 +195,30 @@
 }
 
 /* the colours: each choice is filled with its own, inside a rim of the box's colour so the palest still stand out.
-   (Laid on as a picture, so a rule that only changes the chosen key's face colour leaves it showing.) */
+   (Laid on as a picture, so a rule that only changes the chosen key's face colour leaves it showing.)
+   Over the colour lies a little picture of thin dots, one for each place in the row
+   (scripts/generate-swatch-art.mjs), within the rim. */
+.pixel-custom-sidebar .pixel-custom-swatch:nth-child(1) { --art: url('/media/swatch/dots-0.png'); }
+.pixel-custom-sidebar .pixel-custom-swatch:nth-child(2) { --art: url('/media/swatch/dots-1.png'); }
+.pixel-custom-sidebar .pixel-custom-swatch:nth-child(3) { --art: url('/media/swatch/dots-2.png'); }
+.pixel-custom-sidebar .pixel-custom-swatch:nth-child(4) { --art: url('/media/swatch/dots-3.png'); }
+
 .pixel-custom-sidebar .pixel-custom-row[data-custom-label='성냥색'] .pixel-custom-swatch {
-  background: linear-gradient(var(--match-tone), var(--match-tone)), var(--box);
+  background:
+    var(--art) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+    linear-gradient(var(--match-tone), var(--match-tone)),
+    var(--box);
   box-shadow: inset 0 0 0 3px var(--box);
+  image-rendering: pixelated;
 }
 
 .pixel-custom-sidebar .pixel-custom-row[data-custom-label='불 색'] .pixel-custom-swatch {
-  background: linear-gradient(var(--flame-tone), var(--flame-tone)), var(--box);
+  background:
+    var(--art) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+    linear-gradient(var(--flame-tone), var(--flame-tone)),
+    var(--box);
   box-shadow: inset 0 0 0 3px var(--box);
+  image-rendering: pixelated;
 }
 
 .pixel-custom-sidebar .pixel-custom-row:nth-child(2) .pixel-custom-swatches .pixel-custom-swatch:nth-child(3) {
