@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { CLOCK_ROOM, FIREPLACE_ROOM, ROOM_SOUNDS, TICKING, TICK_LOOP, firstTick, roomSoundAt, tickOffset } from '../lib/room-sounds.mjs'
+import { CLOCK_ROOM, EARSHOT, FIREPLACE_ROOM, ROOM_SOUNDS, TICKING, TICK_LOOP, firstTick, nearness, soundsAt, tickOffset } from '../lib/room-sounds.mjs'
 import { HOUSE_CLOCK } from '../lib/house-clock.mjs'
 import { HOUSE_FIRE } from '../lib/house-fire-frames.mjs'
 import { HOUSE_MAP_WALK_ROWS } from '../lib/house-map-walk.mjs'
@@ -16,7 +16,8 @@ const floorIn = ({ left, top, right, bottom }) => {
   }
   return count
 }
-const nameAt = (x, y) => roomSoundAt({ x, y })?.name ?? null
+// the sound heard in full at a place
+const nameAt = (x, y) => soundsAt({ x, y }).find(({ level }) => level === 1)?.room.name ?? null
 
 test('the clock room holds the big clock, the fireplace room its fire, and both floor a match walks on', () => {
   // the middle of the dial, and the floor just before the fire, in cells
@@ -26,9 +27,21 @@ test('the clock room holds the big clock, the fireplace room its fire, and both 
   assert.ok(floorIn(FIREPLACE_ROOM) > 60, `${floorIn(FIREPLACE_ROOM)} cells of floor`)
 })
 
-test('the rooms beside them and the corridors are silent', () => {
-  // the bedroom, the round rug room, the corridors, the garden over the fireplace room and the music room under it
-  for (const [x, y] of [[160, 30], [160, 66], [138, 49], [100, 120], [92, 80], [60, 40], [60, 105]]) assert.equal(nameAt(x, y), null, `${x}:${y}`)
+test('near a room its sound is heard too, the louder the nearer, and far off not at all', () => {
+  // going away to the left of the clock room, along its corridor
+  const levels = [145, 143, 138, 132, 126, 120, 100].map((x) => nearness({ x, y: 50 }, CLOCK_ROOM))
+  assert.equal(levels[0], 1)
+  assert.ok(levels[1] > 0.85 && levels[1] < 1, `${levels}`)
+  levels.slice(1).forEach((level, i) => assert.ok(level <= levels[i], `${levels}`))
+  assert.equal(nearness({ x: CLOCK_ROOM.left - EARSHOT, y: 50 }, CLOCK_ROOM), 0)
+  // beside the room, and not yet in it
+  assert.deepEqual(soundsAt({ x: 138, y: 49 }).map(({ room }) => room.name), ['clock room'])
+  assert.deepEqual(soundsAt({ x: 92, y: 80 }).map(({ room }) => room.name), ['fireplace room'])
+  assert.equal(nameAt(92, 80), null)
+  // the front corridor and the far side of the house are silent
+  for (const [x, y] of [[100, 120], [20, 20], [190, 140]]) assert.deepEqual(soundsAt({ x, y }), [], `${x}:${y}`)
+  // no place hears both
+  for (let y = 0; y < 150; y += 2) for (let x = 0; x < 200; x += 2) assert.ok(soundsAt({ x, y }).length < 2, `${x}:${y}`)
 })
 
 test('the ticks fall at the start of each second, with the second hand', () => {
@@ -66,10 +79,12 @@ test('the page plays them by where the followed match is, softly in and out, at 
   assert.match(read('../components/site/SecondaryLanding.mjs'), /createElement\(RoomSounds\)/)
   assert.match(read('../components/site/FollowingCharacterWorld.mjs'), /dataset\.followX = /)
   assert.match(read('../components/site/FollowingCharacterWorld.mjs'), /delete cameraWorld\.dataset\.followX/)
-  assert.match(sound, /followX === undefined \? null : roomSoundAt/)
-  assert.match(sound, /playing\.room !== room\) stop\(\)/)
+  assert.match(sound, /followX === undefined \? \[\] : soundsAt/)
+  assert.match(sound, /\) stop\(name\)/)
+  assert.match(sound, /setTargetAtTime\(loudness\(sound\)/)
   assert.match(sound, /source\.loop = true/)
-  assert.match(sound, /linearRampToValueAtTime\(getVolume\(\) \* room\.level/)
+  assert.match(sound, /getVolume\(\) \* room\.level \* level/)
+  assert.match(sound, /linearRampToValueAtTime\(loudness\(mine\)/)
   assert.match(sound, /linearRampToValueAtTime\(0, now \+ FADE_OUT\)/)
   assert.match(sound, /subscribeVolume/)
 })

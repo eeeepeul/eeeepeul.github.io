@@ -4,6 +4,7 @@ import { createElement, useCallback, useEffect, useRef, useState } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
 import { TRACKS } from '../../lib/tracks.mjs'
 import { getVolume, subscribeVolume } from '../../lib/stage-audio.mjs'
+import { carryMusic, takeMusic, watchMusic } from '../../lib/stage-music.mjs'
 import { computePeaks, formatClock } from '../../lib/waveform.mjs'
 
 // The CD Player window (supplied picture: the classic Windows player) in the colours of the map's tool bar. It opens in the
@@ -11,7 +12,8 @@ import { computePeaks, formatClock } from '../../lib/waveform.mjs'
 // songs of the record: a title bar (drag it; _ folds the window to its bar, the square brings it back, x closes it), a menu
 // (Disc: the songs, View: how the track's time is shown, Options: loop, Help), the picture of the song's sound with a line
 // where it is now, the keys (play and pause, stop, the song before, a slider, the song after) and the two readings at the
-// foot (the whole record's length and the song's time). Music stops when the window is closed.
+// foot (the whole record's length and the song's time). Music stops when the window is closed. A song carried here from
+// the home page (lib/stage-music.mjs) goes on by itself; opening the window takes it over, to be paused or changed there.
 export const OPEN_EVENT = 'stage:toggle-cd-player'
 // told to the tool bar whenever the window opens or closes, so the music key shows pressed while the window is open
 export const STATE_EVENT = 'stage:cd-player-state'
@@ -102,11 +104,22 @@ export function StageCdPlayer() {
     if (andPlay) audio.play().catch(() => setPlaying(false))
   }, [])
 
+  // (marked before the window's own tidying runs, when it is the page that goes and not just the window that closes)
+  const leavingRef = useRef(false)
+  useEffect(() => {
+    leavingRef.current = false
+    return () => {
+      leavingRef.current = true
+    }
+  }, [])
+
   // the player exists while the window is open
   useEffect(() => {
     if (!open) return undefined
-    const audio = new Audio()
-    audio.preload = 'metadata'
+    const kept = takeMusic()
+    const audio = kept?.audio ?? new Audio()
+    if (!kept) audio.preload = 'metadata'
+    const stopWatching = watchMusic(() => !audio.paused)
     audio.volume = getVolume()
     audio.muted = SILENT
     audioRef.current = audio
@@ -126,14 +139,23 @@ export function StageCdPlayer() {
       else setPlaying(false)
     }
     audio.addEventListener('timeupdate', onTime)
-    audio.addEventListener('loadedmetadata', () => {
+    const onMetadata = () => {
       onTime()
       setLengths((current) => ({ ...current, [trackRef.current]: audio.duration }))
-    })
+    }
+    audio.addEventListener('loadedmetadata', onMetadata)
     audio.addEventListener('ended', onEnded)
-    audio.addEventListener('play', () => setPlaying(true))
-    audio.addEventListener('pause', () => setPlaying(false))
-    choose(trackRef.current, false)
+    if (kept) {
+      // the window shows the song that is going on, where it is
+      trackRef.current = kept.track
+      setTrack(kept.track)
+      setPeaks(null)
+      setLoop(kept.loop)
+      loopRef.current = kept.loop
+      setPlaying(!audio.paused)
+      onTime()
+      if (Number.isFinite(audio.duration)) setLengths((current) => ({ ...current, [kept.track]: audio.duration }))
+    } else choose(trackRef.current, false)
     // the lengths of the other songs, for the whole record's time
     TRACKS.forEach((item, index) => {
       if (!item.src) return
@@ -142,12 +164,28 @@ export function StageCdPlayer() {
       probe.src = assetPath(item.src)
       probe.addEventListener('loadedmetadata', () => setLengths((current) => ({ ...current, [index]: probe.duration })))
     })
+    const onPlay = () => setPlaying(true)
+    const onPause = () => setPlaying(false)
+    audio.addEventListener('play', onPlay)
+    audio.addEventListener('pause', onPause)
     return () => {
       stopVolume()
+      stopWatching()
+      audio.removeEventListener('timeupdate', onTime)
+      audio.removeEventListener('loadedmetadata', onMetadata)
+      audio.removeEventListener('ended', onEnded)
+      audio.removeEventListener('play', onPlay)
+      audio.removeEventListener('pause', onPause)
+      audioRef.current = null
+      if (leavingRef.current && !audio.paused) {
+        // the page is changing under a playing song: it goes on
+        carryMusic({ audio, context: kept?.context ?? null, analyser: kept?.analyser ?? null, track: trackRef.current, loop: loopRef.current })
+        return
+      }
       audio.pause()
       audio.removeAttribute('src')
       audio.load()
-      audioRef.current = null
+      kept?.context?.close?.().catch(() => {})
       setPlaying(false)
     }
   }, [open, choose]) // eslint-disable-line react-hooks/exhaustive-deps

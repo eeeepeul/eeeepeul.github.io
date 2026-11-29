@@ -4,6 +4,7 @@ import { createElement, useEffect, useRef, useState } from 'react'
 import { assetPath } from '../../lib/asset-path.mjs'
 import { ARTIST, FIRST_TRACK, TRACKS } from '../../lib/tracks.mjs'
 import { getVolume, setAnalyser, subscribeVolume } from '../../lib/stage-audio.mjs'
+import { carryMusic, takeMusic, watchMusic } from '../../lib/stage-music.mjs'
 
 // Cell 12: the player. An artist box, a track box with an arrow that opens the four songs of
 // the record, and five buttons: back, next, play, stop, and loop. Choosing a song plays it. The
@@ -20,12 +21,15 @@ export function StagePlayer() {
   const contextRef = useRef(null)
   const analyserRef = useRef(null)
   const stateRef = useRef({ current: -1, playing: false })
+  // a song carried back from the room of the second pages (lib/stage-music.mjs) goes on, rather than the opening one
+  const adoptedRef = useRef(false)
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState(-1)
   const [playing, setPlaying] = useState(false)
   const [loop, setLoop] = useState(false)
 
   stateRef.current = { current, playing }
+  const loopRef = useRef(loop)
   const playable = TRACKS.map((track, index) => (track.src ? index : -1)).filter((index) => index >= 0)
 
   const wire = () => {
@@ -82,11 +86,25 @@ export function StagePlayer() {
   }, [])
 
   useEffect(() => {
-    const audio = new Audio()
+    const kept = takeMusic()
+    adoptedRef.current = Boolean(kept)
+    const audio = kept?.audio ?? new Audio()
     // only what the player needs to show the length; the rest comes when the song is played, so it does
     // not take the line from the pictures of the first screen
-    audio.preload = 'metadata'
+    if (!kept) audio.preload = 'metadata'
     audioRef.current = audio
+    if (kept) {
+      contextRef.current = kept.context ?? null
+      analyserRef.current = kept.analyser ?? null
+      if (kept.analyser) setAnalyser(kept.analyser)
+      // (set here at once too: should the player leave again before it is drawn, it must know its song)
+      stateRef.current = { current: kept.track, playing: !audio.paused }
+      setCurrent(kept.track)
+      setPlaying(!audio.paused)
+      setLoop(kept.loop)
+      loopRef.current = kept.loop
+    }
+    const stopWatching = watchMusic(() => !audio.paused)
     audio.volume = getVolume()
     const stopVolume = subscribeVolume((value) => {
       audio.volume = value
@@ -103,16 +121,27 @@ export function StagePlayer() {
       if (playable.length > 1 && at >= 0 && next !== now) load(next)
       else setPlaying(false)
     }
+    const onPause = () => setPlaying(false)
+    const onPlay = () => setPlaying(true)
     audio.addEventListener('ended', onEnded)
-    audio.addEventListener('pause', () => setPlaying(false))
-    audio.addEventListener('play', () => setPlaying(true))
+    audio.addEventListener('pause', onPause)
+    audio.addEventListener('play', onPlay)
 
     return () => {
       stopVolume()
-      audio.pause()
+      stopWatching()
       audio.removeEventListener('ended', onEnded)
+      audio.removeEventListener('pause', onPause)
+      audio.removeEventListener('play', onPlay)
       setAnalyser(null)
-      if (contextRef.current) contextRef.current.close().catch(() => {})
+      const { current: track } = stateRef.current
+      if (!audio.paused && track >= 0) {
+        // the page is changing under a playing song: it goes on
+        carryMusic({ audio, context: contextRef.current, analyser: analyserRef.current, track, loop: loopRef.current })
+      } else {
+        audio.pause()
+        if (contextRef.current) contextRef.current.close().catch(() => {})
+      }
       contextRef.current = null
       analyserRef.current = null
     }
@@ -122,7 +151,9 @@ export function StagePlayer() {
   // page, so if the start is blocked it waits and begins on the very first press or key.
   useEffect(() => {
     if (!playable.length) return undefined
-    load(playable.includes(FIRST_TRACK) ? FIRST_TRACK : playable[0])
+    // (a song carried back from the room goes on as it is; one that never got to sound still waits for the first press)
+    if (adoptedRef.current && audioRef.current?.played.length) return undefined
+    if (!adoptedRef.current) load(playable.includes(FIRST_TRACK) ? FIRST_TRACK : playable[0])
     const events = ['pointerdown', 'keydown', 'touchstart']
     const release = () => events.forEach((name) => window.removeEventListener(name, unlock, true))
     function unlock(event) {
@@ -146,7 +177,6 @@ export function StagePlayer() {
     }
   }, [])
 
-  const loopRef = useRef(loop)
   loopRef.current = loop
 
   // Whichever way a song is chosen (the houses on the map, the list, the keys, the end of the last song) the tree in

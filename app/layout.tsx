@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { preload } from 'react-dom'
 import { assetPath } from '../lib/asset-path.mjs'
 import { CompassCursor } from '../components/site/CompassCursor'
+import { NavigationBridge } from '../components/site/NavigationBridge'
 import { RotateNotice } from '../components/site/RotateNotice'
 import { SharedVisitRecorder } from '../components/site/SharedVisitRecorder'
 import './globals.css'
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="ko">
       <body>
         <SharedVisitRecorder />
+        <NavigationBridge />
         <CompassCursor />
         {children}
         <RotateNotice />

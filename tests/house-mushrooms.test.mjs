@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { HouseInteriorTilemap } from '../components/site/HouseInteriorTilemap.mjs'
 import { HOUSE_MUSHROOM_HEADS, HOUSE_SHEET } from '../lib/house-mushroom-heads.mjs'
 import { MUSHROOM_HEADS } from '../scripts/house-mushrooms.mjs'
+import { MUSHROOMS } from '../scripts/house-keep.mjs'
 import { buildHousePicture } from '../scripts/house-picture.mjs'
 
 const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
@@ -67,4 +68,16 @@ test('where a head was taken off, the floor is laid in: no black hole', async ()
       }
     }
   }
+})
+
+test('no mushroom keeps still: each one in the picture has a moving head', () => {
+  assert.equal(MUSHROOM_HEADS.length, MUSHROOMS.length)
+  for (const [left, top, right, bottom] of MUSHROOMS) {
+    assert.ok(
+      MUSHROOM_HEADS.some(([, l, t, r, b]) => l < right && r > left && t < bottom && b > top),
+      `the mushroom at ${left}:${top} has no head`
+    )
+  }
+  const names = HOUSE_MUSHROOM_HEADS.map(({ name }) => name)
+  for (const name of ['kitchen-small', 'sofa-large', 'sofa-middle', 'sofa-small', 'garden-cluster', 'bathroom']) assert.ok(names.includes(name), name)
 })
