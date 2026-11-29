@@ -113,3 +113,12 @@ test('each of the silent ones draws a line none of the others shows, and words a
   assert.match(landing, /setEarlyIds\(characters\.filter\(isFromBeforeOpening\)/)
   assert.match(landing, /drawForSilent\(current, npcs\)/)
 })
+
+test('the finishing key of the box lights only while the field holds letters', () => {
+  const box = readFileSync(new URL('../components/site/CustomSidebarContent.mjs', import.meta.url), 'utf8')
+  assert.match(box, /setFilled\(Boolean\(event\.target\.value\.trim\(\)\)\)/)
+  assert.match(box, /\$\{filled \? ' has-words' : ''\}/)
+  const skin = readFileSync(new URL('../app/custom-sidebar-skin.css', import.meta.url), 'utf8')
+  assert.match(skin, /\.pixel-sidebar-question\.has-words i \{[^}]*background:\s*#5e4a42;/s)
+})
+

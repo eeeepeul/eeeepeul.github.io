@@ -530,3 +530,29 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+
+/* the words a little larger; the finishing key is dim until the field has letters, then in the live INPUT key's brown */
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question input {
+  font-size: 16px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question i {
+  color: #a9ab9c;
+  background: var(--strip);
+  font-size: 14px;
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words i {
+  color: #eae2c4;
+  background: #5e4a42;
+  border-color: #967666;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words button:hover i,
+.second-stage .pixel-custom-sidebar .pixel-sidebar-question.has-words button:focus-visible i {
+  color: #fff;
+  background: #967666;
+}
+

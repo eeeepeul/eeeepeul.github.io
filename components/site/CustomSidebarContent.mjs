@@ -230,10 +230,13 @@ function ThoughtBox() {
   const changed = useRef(false)
   // words that were not taken are wiped from the field, which says why
   const [refused, setRefused] = useState(false)
+  // whether the field holds any letters: only then does the finishing key show itself live, as the INPUT key does
+  const [filled, setFilled] = useState(false)
 
   useEffect(() => {
     const show = (words) => {
       if (fieldRef.current) fieldRef.current.value = words
+      setFilled(Boolean(words?.trim()))
       changed.current = false
     }
     show(readMyThought())
@@ -243,7 +246,10 @@ function ThoughtBox() {
   const take = () => {
     if (!changed.current) return
     const taken = saveMyThought(cleanThought(fieldRef.current?.value))
-    if (!taken) fieldRef.current.value = ''
+    if (!taken) {
+      fieldRef.current.value = ''
+      setFilled(false)
+    }
     changed.current = false
     setRefused(!taken)
   }
@@ -251,7 +257,7 @@ function ThoughtBox() {
   return createElement(
     'form',
     {
-      className: `pixel-sidebar-question${refused ? ' is-refused' : ''}`,
+      className: `pixel-sidebar-question${refused ? ' is-refused' : ''}${filled ? ' has-words' : ''}`,
       onSubmit: (event) => {
         event.preventDefault()
         take()
@@ -264,8 +270,9 @@ function ThoughtBox() {
       placeholder: refused ? FOUL_NOTICE : "what's on your mind?",
       'aria-label': "what's on your mind?",
       'aria-invalid': refused || undefined,
-      onChange: () => {
+      onChange: (event) => {
         changed.current = true
+        setFilled(Boolean(event.target.value.trim()))
         setRefused(false)
       },
       autoComplete: 'off',
