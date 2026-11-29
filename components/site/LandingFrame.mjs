@@ -26,7 +26,7 @@ export function LandingFrame({
     showNavigation ? createElement(PageNavigation, { current: navigationCurrent, onRouteSelect }) : null,
     createElement('div', { className: 'landing-space', 'aria-hidden': 'true' }, playfield),
     children,
-    // on the stage the house is the last key of the tool bar (box 3, see StageToolBar), not a button of its own
+    // on the stage the way home is the last key of the tool bar (box 3, see StageToolBar), not a button of its own
     showHouseLink && !stage
       ? createElement(HouseLink, {
           assetSrc: houseAssetSrc,
@@ -55,6 +55,6 @@ export function LandingFrame({
   return createElement(
     'main',
     { className: `experience-shell landing-shell${stage ? ' second-stage' : ''}` },
-    stage ? createElement(SecondStage, { houseHref, houseLabel }, content) : content
+    stage ? createElement(SecondStage, { houseHref }, content) : content
   )
 }

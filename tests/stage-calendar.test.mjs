@@ -33,10 +33,8 @@ test('the sample follows the supplied picture: days 1, 19 and 22 are full, about
 test('the calendar shows 30 days with their own fill and a count for each', () => {
   const html = renderToStaticMarkup(createElement(StageCalendar))
   assert.equal((html.match(/class="stage-calendar__day( is-full)?"/g) || []).length, 30)
-  assert.match(html, /data-day="19" data-visitors="100" style="--fill:1"/)
-  assert.match(html, /data-day="2" data-visitors="24" style="--fill:0\.24"/)
-  assert.match(html, /data-day="3" data-visitors="0" style="--fill:0"/)
-  assert.match(html, /class="stage-calendar__day is-full"/)
+  // before it is on the page nobody is counted yet; the counts come with the present time (see visit-record tests)
+  assert.match(html, /data-day="19" data-visitors="0" style="--fill:0"/)
   // the look of the classic date picker: a month box and a year box on top, the day numbers as text
   assert.match(html, /class="stage-calendar__bar" role="group" aria-label="2026 Nov"/)
   assert.match(html, /class="stage-calendar__month"><b>Nov<\/b>/)
@@ -106,4 +104,12 @@ test('the calendar knows how many days each month has', async () => {
   assert.equal(getDaysInMonth(2026, 11), 31)
   assert.equal(getDaysInMonth(2026, 1), 28)
   assert.equal(getDaysInMonth(2028, 1), 29)
+})
+
+test('a day’s face is the darker the more visitors it had, in four steps over an empty one', async () => {
+  const { SHADE_LIMITS, shadeLevel } = await import('../lib/calendar-visitors.mjs')
+  assert.equal(shadeLevel(0), 0)
+  assert.equal(shadeLevel(0.04), 1)
+  assert.deepEqual(SHADE_LIMITS.map((limit) => shadeLevel(limit)), [2, 3, 4])
+  assert.equal(shadeLevel(1), 4)
 })

@@ -1,5 +1,5 @@
 /* A "rollout panel" look, as in the supplied picture (3ds Max): square corners, hard one-pixel bevels,
-   a title bar with a small minus box that folds the group away, etched group boxes, small tight
+   a title bar, etched group boxes, small tight
    controls. Only shapes and edges live here; no colour is chosen. Edges are laid as light and dark
    veils over whatever colour is underneath, so every part keeps the colour it already had. */
 
@@ -16,8 +16,7 @@
 .pixel-custom-row-arrow,
 .sidebar-close-button,
 .sidebar-menu-trigger,
-.page-route-link,
-.max-rollout-toggle {
+.page-route-link {
   border-radius: 0;
   box-shadow: inset 1px 1px 0 var(--max-hi), inset -1px -1px 0 var(--max-lo), 0 0 0 1px var(--max-line);
 }
@@ -28,8 +27,7 @@
 .pixel-custom-row-arrow:active:not(:disabled),
 .sidebar-close-button:active,
 .sidebar-menu-trigger:active,
-.page-route-link:active,
-.max-rollout-toggle:active {
+.page-route-link:active {
   box-shadow: inset 1px 1px 0 var(--max-lo), inset -1px -1px 0 var(--max-hi), 0 0 0 1px var(--max-line);
 }
 
@@ -41,7 +39,7 @@
   border-radius: 0;
 }
 
-/* ---- rollouts: a title bar with a minus box, and the group etched under it ---------------------- */
+/* ---- rollouts: a title bar, and the group etched under it --------------------------------------- */
 .pixel-custom-row-header {
   gap: 6px;
   height: 20px;
@@ -53,48 +51,6 @@
 
 .pixel-custom-row-header > .pixel-custom-row-arrows {
   margin-left: auto;
-}
-
-.max-rollout-toggle {
-  position: relative;
-  flex: none;
-  width: 11px;
-  height: 11px;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-/* the minus; an upright stroke across it makes a plus while the group is folded away */
-.max-rollout-toggle::before,
-.max-rollout-toggle::after {
-  content: '';
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 50%;
-  height: 1px;
-  background: currentColor;
-}
-
-.max-rollout-toggle::after {
-  left: 50%;
-  right: auto;
-  top: 2px;
-  bottom: 2px;
-  width: 1px;
-  height: auto;
-  display: none;
-}
-
-.max-rollout-toggle[aria-expanded='false']::after {
-  display: block;
-}
-
-.pixel-custom-row.is-folded {
-  min-height: 0;
 }
 
 /* the group box: a groove (a dark line with a light one under it) drawn outside, so the layout is as before */

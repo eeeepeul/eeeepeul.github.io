@@ -1,15 +1,18 @@
 'use client'
 
 import { createElement, useEffect, useRef, useState } from 'react'
-import { SAMPLE_VISITORS, getDayFills } from '../../lib/calendar-visitors.mjs'
+import { getDayFills, shadeLevel } from '../../lib/calendar-visitors.mjs'
+import { monthVisitCounts } from '../../lib/visit-record.mjs'
+import { useSharedVisits } from './useSharedVisits.mjs'
 
 // Box 2 of the second pages, in the look of the classic Windows date picker (supplied picture), in the colours of the
 // main screen: a month box (the month in plain ink, with its drop-down key that opens the list of the twelve months) and
-// a year box (with its two small keys, one year up and one year down), under them a sunken field with the days in five
-// columns. Each day's square is filled dark from the bottom as far as that day's visitors reach (lib/calendar-visitors.mjs);
-// a full day is dark with light figures. It is drawn 344 x 636 and made to fit its box (see .stage-calendar in globals.css).
-// The visitors are the placeholder counts of November 2026 (the month it opens on); other months show their days empty
-// until real counts are recorded for them.
+// a year box (with its two small keys, one year up and one year down), under them a field with the days in five
+// columns. Each day's square is one face of colour, the darker the more visitors that day had (four steps,
+// shadeLevel in lib/calendar-visitors.mjs), with its figure in the middle.
+// It is drawn 344 x 636 and made to fit its box (see .stage-calendar in globals.css).
+// A day's visitors are the real visits together with a made-up crowd (lib/visit-record.mjs), the same number the home
+// page's visitor record shows for that day; days to come are empty. It opens on the present month.
 export const CALENDAR_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export const CALENDAR_FIRST_YEAR = 1970
 export const CALENDAR_LAST_YEAR = 2100
@@ -19,15 +22,26 @@ export function getDaysInMonth(year, month) {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
 }
 
-export function StageCalendar({ visitors = SAMPLE_VISITORS }) {
+export function StageCalendar() {
   const [shown, setShown] = useState(CALENDAR_START)
+  // the present time, once the calendar is on the page (the server and the first paint count nobody)
+  const [now, setNow] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const rootRef = useRef(null)
   const { year, month } = shown
   const days = getDaysInMonth(year, month)
-  const counts = year === CALENDAR_START.year && month === CALENDAR_START.month ? visitors : {}
+  const realTimes = useSharedVisits(now === null ? null : new Date(year, month, 1).getTime())
+  const counts = now === null ? {} : monthVisitCounts(realTimes, year, month, now)
   const fills = getDayFills(counts, days)
   const label = `${year} ${CALENDAR_MONTHS[month]}`
+
+  useEffect(() => {
+    const first = new Date()
+    setShown({ year: first.getFullYear(), month: first.getMonth() })
+    setNow(first.getTime())
+    const tick = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(tick)
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -133,6 +147,7 @@ export function StageCalendar({ visitors = SAMPLE_VISITORS }) {
             'data-day': day,
             'data-visitors': count,
             style: { '--fill': fill },
+            'data-level': shadeLevel(fill),
             'aria-label': `${day}일, 방문자 ${count}명`,
           },
           createElement('span', { className: 'stage-calendar__number', 'aria-hidden': 'true' }, day)

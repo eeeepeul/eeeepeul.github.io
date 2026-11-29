@@ -3903,3 +3903,115 @@ body[data-map-info="open"] .figma-deep-zoom-legend {
   white-space: nowrap;
   border: 0;
 }
+
+/* ---- the greeting card as it was supplied (picture of 1043.5 x 968, drawn here on the card's 622 x 577): its own greys,
+   above the stage's grey sheets so they show as written; the head's closing key, the lettering on white, "Answer :" and a
+   dark Welcome key */
+.stage .welcome {
+  z-index: 700;
+  background: rgba(6, 16, 18, 0.55);
+}
+
+.stage .welcome__card {
+  background: #e5e4da;
+  color: #2a2a29;
+}
+
+.stage .welcome__card::after {
+  border-color: #4a4a46;
+}
+
+.stage .welcome__head {
+  background: #d6d6ce;
+  border-bottom-color: #a8a8a8;
+  color: #353533;
+}
+
+.stage .welcome__close {
+  position: absolute;
+  top: calc(9.6 * var(--u));
+  left: calc(577.4 * var(--u));
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.stage .welcome__close::before,
+.stage .welcome__close::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(20.5 * var(--u));
+  height: max(1px, calc(1.5 * var(--u)));
+  background: #353533;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.stage .welcome__close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.stage .welcome__picture {
+  background: #fefefe;
+  border-color: #b4b4ac;
+}
+
+.stage .welcome__title {
+  left: 2.88%;
+  top: 31.8%;
+  width: 94.34%;
+  height: 36.24%;
+}
+
+.stage .welcome__again {
+  left: calc(543.8 * var(--u));
+  top: calc(390.4 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(40.5 * var(--u));
+  height: calc(31 * var(--u));
+  background: #f0efe9;
+}
+
+.stage .welcome__again img {
+  width: calc(32.1 * var(--u));
+  height: calc(27 * var(--u));
+}
+
+.stage .welcome__field {
+  left: calc(121.3 * var(--u));
+  width: calc(479 * var(--u));
+  color: #2a2a29;
+  background: #efeee9;
+  border-color: #a8a8a0;
+}
+
+.stage .welcome__field::placeholder {
+  color: #80807a;
+}
+
+.stage .welcome__field[aria-invalid='true']::placeholder {
+  color: #c0321a;
+}
+
+.stage .welcome__field:focus {
+  border-color: #5f5f5a;
+}
+
+.stage .welcome__label {
+  left: calc(30 * var(--u));
+}
+
+.stage .welcome__enter {
+  background: #353533;
+  color: #e5e4da;
+}
+
+.stage .welcome__enter:hover,
+.stage .welcome__enter:focus-visible {
+  background: #4a4a47;
+}

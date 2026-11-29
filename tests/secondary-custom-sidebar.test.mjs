@@ -52,8 +52,9 @@ test('restores the previous character customization sidebar sections', () => {
   const html = renderToStaticMarkup(createElement(CustomSidebarContent))
 
   assert.match(html, /class="figma-custom-sidebar pixel-custom-sidebar"/)
-  // the mark at the top is the supplied picture (a logo box), and the question has its finishing button
-  assert.match(html, /class="pixel-sidebar-logo-mark" src="\/media\/custom-logo-rb\.png"/)
+  // the bar along the top carries no logo, and the question under it has its finishing button
+  assert.match(html, /<div class="pixel-sidebar-logo" aria-hidden="true"><\/div>/)
+  assert.doesNotMatch(html, /custom-logo-rb/)
   assert.match(html, /<input type="text" placeholder="what&#x27;s on your mind\?"/)
   assert.match(html, /aria-label="오늘 어떤가요"/)
   assert.match(html, /class="pixel-sidebar-avatar-small"/)
@@ -108,6 +109,30 @@ test('fits every flame shape inside its swatch without clipping the source artwo
   assert.match(GLOBAL_STYLES, /\.pixel-flame-swatch\s*\{[^}]*overflow:\s*hidden/s)
   assert.match(GLOBAL_STYLES, /\.pixel-flame-shape\s*\{[^}]*object-fit:\s*contain/s)
   assert.match(GLOBAL_STYLES, /\.pixel-flame-shape\s*\{[^}]*max-height:\s*42px/s)
+})
+
+test('a row shows up to six choices, so the five flame shapes and the six expressions stand in one row each', () => {
+  assert.deepEqual(getCustomRowLayout(5, 1), {
+    firstItemIndex: 0,
+    trackWidth: '100%',
+    trackOffset: '0%',
+    swatchBasis: 'calc((100% - 12px) / 5)',
+  })
+  assert.deepEqual(getCustomRowLayout(6, 1), {
+    firstItemIndex: 0,
+    trackWidth: '100%',
+    trackOffset: '0%',
+    swatchBasis: 'calc((100% - 15px) / 6)',
+  })
+})
+
+test('pages a longer row by one full card-and-gap step per hidden card', () => {
+  assert.deepEqual(getCustomRowLayout(8, 1), {
+    firstItemIndex: 2,
+    trackWidth: '100%',
+    trackOffset: `calc(-${(2 / 6) * 100}% - 1px)`,
+    swatchBasis: 'calc((100% - 15px) / 6)',
+  })
 })
 
 test('keeps the input button out of the scrollable swatch rows', () => {

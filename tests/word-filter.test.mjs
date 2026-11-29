@@ -61,7 +61,7 @@ test('both places a visitor writes in say why the words were not taken', () => {
   const welcome = read('../components/site/StageWelcome.mjs')
   for (const source of [sidebar, welcome]) assert.match(source, /FOUL_NOTICE/)
   // the greeting card stays open
-  assert.match(welcome, /if \(!saveMyThought\([^)]*\)\) \{[\s\S]*?return\n\s*\}\n\s*setOpen\(false\)/)
+  assert.match(welcome, /if \(!saveMyThought\([^)]*\)\) \{[\s\S]*?return\n\s*\}\n\s*leave\(\)/)
 })
 
 test('the box "what\'s on your mind?" holds the words written on the greeting card, and follows them', () => {

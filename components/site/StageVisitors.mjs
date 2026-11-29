@@ -1,62 +1,50 @@
 'use client'
 
-import { createElement, useEffect, useMemo, useState } from 'react'
+import { createElement, useEffect, useState } from 'react'
+import { dayBounds, latestWeekday, visitsOfDay } from '../../lib/visit-record.mjs'
+import { useSharedVisits } from './useSharedVisits.mjs'
 
-// Cell 5: the visitor record. A clock, the day of the month, a range menu, and under them
-// three rows of black bars, one for each time someone came in, with pale grey blocks behind the
-// stretches where many came at once. Nobody has to be on the site for it to work: the bars and
-// the count are made up, and move on with the clock. The rows read as one rolling day: what is
-// before the cursor is today, what is after it is the same hours of the day before.
+// Cell 5: the visitor record. A clock, the number of visits, a day of the week, and under them three rows of black bars,
+// one for each visit of that day at its time (the rows are the day's three thirds), with pale blocks behind the stretches
+// where many came at once. The visits are the real ones together with a made-up crowd (lib/visit-record.mjs), the same that
+// the calendar of the second pages counts. For today the rows read as one rolling day: what is before the cursor is today,
+// what is after it is the same hours of the day before. Another day of the week shows the latest such day, whole.
 const ROW_WIDTH = 744
 const ROW_HEIGHT = 82
 const ROW_TOPS = [8, 92, 176]
-// The days of the week in three capital letters, Monday first. Each is its own made-up record (its seed); the one that opens is today's.
-const RANGES = [
-  { label: 'MON', seed: 11 },
-  { label: 'TUE', seed: 23 },
-  { label: 'WED', seed: 37 },
-  { label: 'THU', seed: 41 },
-  { label: 'FRI', seed: 53 },
-  { label: 'SAT', seed: 67 },
-  { label: 'SUN', seed: 79 },
-]
+// the days of the week in three capital letters, Monday first; the one that opens is today's
+const RANGES = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 const BAR_WIDTHS = [4, 4, 4, 6, 6, 8, 8, 10, 12, 14, 20, 28]
+// visits this near each other (in the chart's units, about eight minutes) are one stretch; a stretch of so many gets a block
+const NEAR = 12
+const BUSY = 5
 
-function random(seed) {
-  let t = seed >>> 0
-  return () => {
-    t = (t + 0x6d2b79f5) >>> 0
-    let r = Math.imul(t ^ (t >>> 15), 1 | t)
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
-  }
+// where a visit stands: along the three rows as one line, and as wide as its time draws (always the same for a visit)
+export function visitBars(times, dayStart, dayEnd) {
+  return times.map((time) => ({
+    at: ((time - dayStart) / (dayEnd - dayStart)) * ROW_WIDTH * 3,
+    width: BAR_WIDTHS[Math.abs(Math.floor(time / 7) * 31) % BAR_WIDTHS.length],
+  }))
 }
 
-// One day's worth of bars and busy blocks, from a seed.
-function makeDay(seed) {
-  const rand = random(seed)
-  const bars = []
+// the stretches where many came at once, each within one row
+export function busyBlocks(bars) {
   const blocks = []
-  for (let row = 0; row < 3; row += 1) {
-    // a couple of stretches where many came at once
-    const windows = []
-    const count = 1 + Math.floor(rand() * 2)
-    for (let k = 0; k < count; k += 1) {
-      const width = 90 + rand() * 230
-      const start = 10 + rand() * (ROW_WIDTH - width - 20)
-      windows.push([start, start + width])
-      blocks.push({ row, x0: start, x1: start + width })
-    }
-    let x = 6 + rand() * 8
-    while (x < ROW_WIDTH) {
-      const busy = windows.some(([a, b]) => x >= a && x <= b)
-      const width = BAR_WIDTHS[Math.floor(rand() * BAR_WIDTHS.length)]
-      bars.push({ row, x, width })
-      x += width + (busy ? 3 + rand() * 10 : 8 + Math.pow(rand(), 1.6) * 70)
-    }
+  let run = []
+  const close = () => {
+    if (run.length >= BUSY) blocks.push({ x0: run[0].at, x1: run[run.length - 1].at + run[run.length - 1].width })
+    run = []
   }
-  return { bars, blocks }
+  for (const bar of bars) {
+    const last = run[run.length - 1]
+    if (last && (bar.at - last.at > NEAR || Math.floor(bar.at / ROW_WIDTH) !== Math.floor(last.at / ROW_WIDTH))) close()
+    run.push(bar)
+  }
+  close()
+  return blocks
 }
+
+const rowOf = (at) => Math.min(2, Math.floor(at / ROW_WIDTH))
 
 function clock(date) {
   const two = (value) => String(value).padStart(2, '0')
@@ -67,40 +55,41 @@ export function StageVisitors() {
   const [range, setRange] = useState(0)
   const [open, setOpen] = useState(false)
   const [now, setNow] = useState(null)
+  // the real visits of the last week and a day (the days the record can show)
+  const [since, setSince] = useState(null)
+  const realTimes = useSharedVisits(since)
 
   useEffect(() => {
     const first = new Date()
     setNow(first)
     // it opens on today's day of the week (Monday is 0)
     setRange((first.getDay() + 6) % 7)
+    setSince(new Date(first.getFullYear(), first.getMonth(), first.getDate() - 8).getTime())
     const tick = window.setInterval(() => setNow(new Date()), 1000)
     return () => {
       window.clearInterval(tick)
     }
   }, [])
 
-  const dayNumber = now ? Math.floor(now.getTime() / 86_400_000) : 0
-  const seed = RANGES[range].seed
-  const today = useMemo(() => makeDay(seed * 1000 + dayNumber), [seed, dayNumber])
-  const before = useMemo(() => makeDay(seed * 1000 + dayNumber - 1), [seed, dayNumber])
+  const nowMs = now ? now.getTime() : 0
+  const isToday = !now || range === (now.getDay() + 6) % 7
+  const date = now ? latestWeekday(range, now) : null
+  // the bars of a day, as the visits up to now stand
+  const barsOf = (day) => {
+    const [start, end] = dayBounds(day.getFullYear(), day.getMonth(), day.getDate())
+    return visitBars(visitsOfDay(realTimes, day.getFullYear(), day.getMonth(), day.getDate(), nowMs), start, end)
+  }
+  const shownDay = date ? barsOf(date) : []
+  const cursor = date && isToday ? ((nowMs - dayBounds(date.getFullYear(), date.getMonth(), date.getDate())[0]) / 86_400_000) * ROW_WIDTH * 3 : null
+  // today: what is past the cursor is still the day before
+  const dayBefore = cursor === null ? [] : barsOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)).filter((bar) => bar.at > cursor)
+  const bars = [...shownDay, ...dayBefore]
+  const blocks = [...busyBlocks(shownDay), ...busyBlocks(dayBefore)]
+  const cursorRow = cursor === null ? 0 : rowOf(cursor)
+  const cursorX = cursor === null ? 0 : cursor - cursorRow * ROW_WIDTH
 
-  const secondsOfDay = now ? now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() : 0
-  const cursor = (secondsOfDay / 86_400) * ROW_WIDTH * 3
-  const place = (item) => item.row * ROW_WIDTH + item.x
-  const shown = (day, test) => day.bars.filter(test)
-  const bars = [
-    ...shown(today, (bar) => place(bar) <= cursor),
-    ...shown(before, (bar) => place(bar) > cursor),
-  ]
-  const blocks = [
-    ...today.blocks.filter((block) => block.row * ROW_WIDTH + block.x1 <= cursor),
-    ...before.blocks.filter((block) => block.row * ROW_WIDTH + block.x0 > cursor),
-  ]
-  const cursorRow = Math.min(2, Math.floor(cursor / ROW_WIDTH))
-  const cursorX = cursor - cursorRow * ROW_WIDTH
-
-  // The number beside Active is just the day of the month, as on a calendar.
-  const active = now ? String(now.getDate()) : '--'
+  // The number beside Active: the visits of the day shown (today's so far), the same as the calendar's for that day.
+  const active = now ? String(shownDay.length) : '--'
 
   return createElement(
     'div',
@@ -125,10 +114,10 @@ export function StageVisitors() {
             className: 'visitors-chip visitors-select',
             'aria-haspopup': 'listbox',
             'aria-expanded': open,
-            'aria-label': `방문 기록 요일, 현재 ${RANGES[range].label}`,
+            'aria-label': `방문 기록 요일, 현재 ${RANGES[range]}`,
             onClick: () => setOpen((value) => !value),
           },
-          createElement('span', null, RANGES[range].label),
+          createElement('span', null, RANGES[range]),
           createElement(
             'svg',
             { viewBox: '0 0 14 8', width: 14, height: 8, 'aria-hidden': 'true' },
@@ -142,7 +131,7 @@ export function StageVisitors() {
               RANGES.map((item, index) =>
                 createElement(
                   'li',
-                  { key: item.label, role: 'option', 'aria-selected': index === range },
+                  { key: item, role: 'option', 'aria-selected': index === range },
                   createElement(
                     'button',
                     {
@@ -152,7 +141,7 @@ export function StageVisitors() {
                         setOpen(false)
                       },
                     },
-                    item.label
+                    item
                   )
                 )
               )
@@ -172,8 +161,8 @@ export function StageVisitors() {
       blocks.map((block, index) =>
         createElement('rect', {
           key: `block-${index}`,
-          x: 6 + block.x0,
-          y: ROW_TOPS[block.row],
+          x: 6 + block.x0 - rowOf(block.x0) * ROW_WIDTH,
+          y: ROW_TOPS[rowOf(block.x0)],
           width: block.x1 - block.x0,
           height: ROW_HEIGHT,
           // (the chart lies above the page's grey sheets, so these are the colours as they are seen: the
@@ -184,14 +173,14 @@ export function StageVisitors() {
       bars.map((bar, index) =>
         createElement('rect', {
           key: `bar-${index}`,
-          x: 6 + bar.x,
-          y: ROW_TOPS[bar.row],
+          x: 6 + bar.at - rowOf(bar.at) * ROW_WIDTH,
+          y: ROW_TOPS[rowOf(bar.at)],
           width: bar.width,
           height: ROW_HEIGHT,
           fill: '#151412',
         })
       ),
-      now
+      cursor !== null
         ? createElement('rect', {
             x: 6 + cursorX,
             y: ROW_TOPS[cursorRow],

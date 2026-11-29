@@ -5652,22 +5652,24 @@ html[data-force-landscape] .stage {
   right: 0;
 }
 
-/* ---- box 2: the calendar, as the classic Windows date picker (supplied picture) in the colours of the map's tool bar (olive-grey
-   ground #979887, pale field #dcdccd, light edge #e8e8da, dark #646653, shade #a4a696, ink #292926); drawn 344 x 636 and made to fit its box of 178 x 329 ---- */
+/* ---- box 2: the calendar, laid out as the classic Windows date picker (supplied picture), in the colours of the home
+   page's visitor record: its black surround, the brown head with cream lettering in boxes edged in rosy brown (#5e4a42,
+   #eae2c4, #967666), the beige ground (#c4bfaa) and the black bars (#151412); drawn 344 x 636 and made to fit its box of
+   178 x 329 ---- */
 .second-stage__box--calendar {
   display: block;
   overflow: hidden;
-  background: #979887;
+  background: #151412;
   border: 0;
 }
 
 .stage-calendar {
-  --face: #979887;
-  --field: #dcdccd;
-  --light: #e8e8da;
-  --shade: #a4a696;
-  --dark: #646653;
-  --ink: #292926;
+  --face: #151412;
+  --head: #5e4a42;
+  --edge: #967666;
+  --cream: #eae2c4;
+  --field: #c4bfaa;
+  --ink: #151412;
   position: absolute;
   left: 0;
   top: 0;
@@ -5682,10 +5684,15 @@ html[data-force-landscape] .stage {
   transform-origin: 0 0;
 }
 
+/* the head: one brown bar, bevelled as the record's */
 .stage-calendar__bar {
   display: flex;
-  gap: 18px;
-  height: 52px;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 6px;
+  background: var(--head);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.7), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
 }
 
 .stage-calendar__month,
@@ -5697,10 +5704,10 @@ html[data-force-landscape] .stage {
   height: 100%;
   font-size: 30px;
   line-height: 1;
-  background: var(--field);
-  border: 3px solid;
-  border-color: var(--shade) var(--light) var(--light) var(--shade);
-  box-shadow: inset 2px 2px 0 var(--dark);
+  color: var(--cream);
+  background: var(--head);
+  border: 2px solid var(--edge);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.7), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
 }
 
 .stage-calendar__month {
@@ -5717,7 +5724,7 @@ html[data-force-landscape] .stage {
 .stage-calendar__year b {
   padding: 4px 10px;
   font-weight: 400;
-  color: var(--ink);
+  color: var(--cream);
 }
 
 .stage-calendar__month b {
@@ -5730,16 +5737,15 @@ html[data-force-landscape] .stage {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  background: var(--field);
-  border: 3px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  box-shadow: inset -2px -2px 0 var(--shade);
+  background: var(--head);
+  border: 0;
+  border-left: 2px solid var(--edge);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
 
 .stage-calendar__key:active:not(:disabled) {
-  border-color: var(--dark) var(--light) var(--light) var(--dark);
-  box-shadow: inset 2px 2px 0 var(--shade);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
 }
 
 .stage-calendar__key:disabled {
@@ -5748,7 +5754,7 @@ html[data-force-landscape] .stage {
 }
 
 .stage-calendar__key:focus-visible {
-  outline: 2px dotted var(--ink);
+  outline: 2px dotted var(--cream);
   outline-offset: -6px;
 }
 
@@ -5768,7 +5774,7 @@ html[data-force-landscape] .stage {
 }
 
 .stage-calendar__key--drop::after {
-  border-top-color: var(--ink);
+  border-top-color: var(--cream);
   transform: translate(-50%, -20%);
 }
 
@@ -5789,13 +5795,13 @@ html[data-force-landscape] .stage {
 
 .stage-calendar__key--up::after {
   border-width: 0 5px 5px;
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--cream);
   transform: translate(-50%, -50%);
 }
 
 .stage-calendar__key--down::after {
   border-width: 5px 5px 0;
-  border-top-color: var(--ink);
+  border-top-color: var(--cream);
   transform: translate(-50%, -50%);
 }
 
@@ -5803,17 +5809,17 @@ html[data-force-landscape] .stage {
 .stage-calendar__menu {
   position: absolute;
   z-index: 5;
-  left: 17px; /* the month box's own edge on the left is a shade as dark as the ground (3px), so its line is seen 3px in: the list starts there */
-  top: 66px;
-  width: 155px; /* ... and its right edge is the box's right edge (14 + 158 = 172), so both sides are one line with the box above */
+  left: 20px; /* under the month box (14 of the surround and 6 of the head), and as wide as it */
+  top: 72px;
+  width: 154px;
   box-sizing: border-box;
   margin: 0;
   padding: 2px;
   list-style: none;
-  background: var(--field);
+  background: var(--cream);
   border: 3px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  box-shadow: inset -2px -2px 0 var(--shade);
+  border-color: #f6f1dc var(--head) var(--head) #f6f1dc;
+  box-shadow: inset -2px -2px 0 var(--edge);
 }
 
 .stage-calendar__menu button {
@@ -5832,53 +5838,51 @@ html[data-force-landscape] .stage {
 
 .stage-calendar__menu button:hover,
 .stage-calendar__menu button.is-current {
-  color: var(--field);
-  background: var(--dark);
+  color: var(--cream);
+  background: var(--head);
 }
 
-/* the field of the days: sunken, the days in five columns */
+/* the field of the days: the record's beige ground, the days in five columns */
 .stage-calendar__days {
   position: absolute;
   left: 14px;
   top: 82px;
   right: 14px;
-  bottom: 6px;
+  bottom: 14px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   grid-auto-rows: 1fr;
-  gap: 0;
+  gap: 4px;
   margin: 0;
-  padding: 6px 4px;
+  padding: 6px;
   list-style: none;
   background: var(--field);
-  border: 3px solid;
-  border-color: var(--shade) var(--light) var(--light) var(--shade);
-  box-shadow: inset 2px 2px 0 var(--dark);
 }
 
-/* a day: its figure, filled dark from the bottom as far as --fill (0 to 1) */
+/* a day: one face of colour with its figure in the middle, in the visitor record's beige, brown and black, the darker
+   the more visitors (data-level 0 for nobody, then four steps); on the two darkest the figure is cream */
 .stage-calendar__day {
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
+  background: #cfcab8;
 }
 
-.stage-calendar__day::before {
-  content: '';
-  position: absolute;
-  right: 6px;
-  bottom: 2px;
-  left: 6px;
-  height: calc(var(--fill, 0) * 100% - 4px);
-  background: var(--dark);
-  opacity: 0.85;
+.stage-calendar__day[data-level='1'] {
+  background: #b6b09d;
 }
 
-.stage-calendar__day.is-full::before {
-  height: calc(100% - 4px);
-  top: 2px;
-  opacity: 1;
+.stage-calendar__day[data-level='2'] {
+  background: #8f8878;
+}
+
+.stage-calendar__day[data-level='3'] {
+  background: #5e4a42;
+}
+
+.stage-calendar__day[data-level='4'] {
+  background: var(--ink);
 }
 
 .stage-calendar__number {
@@ -5889,12 +5893,12 @@ html[data-force-landscape] .stage {
   color: var(--ink);
 }
 
-.stage-calendar__day.is-full .stage-calendar__number {
-  color: var(--field);
+.stage-calendar__day:is([data-level='3'], [data-level='4']) .stage-calendar__number {
+  color: var(--cream);
 }
 
 /* ---- box 3: the tool bar of the map (supplied picture: the bar is 73 x 296 there, with one more place under the keys for
-   the house, 363 high; made to fit the box's width of 52) ---- */
+   the back key, 363 high; made to fit the box's width of 52) ---- */
 .second-stage__box--tools {
   display: block;
   overflow: visible;
@@ -6012,27 +6016,10 @@ html[data-force-landscape] .stage {
   height: 38px;
 }
 
-/* the house: no box, in a place of its own under the keys */
-.stage-tools__house {
-  position: absolute;
-  left: 2px;
+/* the back key, under the others and made as they are; it is a link, so it shows the pointer's hand */
+.stage-tools__tool--back {
   top: 290px;
-  display: grid;
-  place-items: center;
-  width: 63px;
-  height: 62px;
-}
-
-.stage-tools__house .house-mark {
-  display: block;
-  width: 51px;
-  transform: rotate(90deg);
-  transform-origin: center;
-}
-
-.stage-tools__house .house-mark svg {
-  display: block;
-  width: 51px;
+  cursor: pointer;
 }
 
 /* ---- the room of the second pages: the house picture as the ground ---- */
@@ -6048,6 +6035,18 @@ html[data-force-landscape] .stage {
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
+}
+
+/* Under the picture the old drawn room (its poster, canvas and tile layers, on a pale ground) still stood, and where the
+   scaled view ends it showed through as a thin broken light line. Where the picture lies, they are not drawn, and the
+   grounds under it are the dark of the picture's outside. */
+.house-interior-tilemap:has(> .house-interior-map-picture) > :is(.house-interior-pixel-poster, .house-interior-pixel-canvas, .house-interior-map-layer, .house-interior-data-layer) {
+  visibility: hidden;
+}
+
+.house-interior-tilemap:has(> .house-interior-map-picture),
+.house-interior-world:has(.house-interior-map-picture) {
+  background: #172019;
 }
 
 /* the swaying flowers of the garden's beds (HouseInteriorTilemap): four poses side by side, held and shown in turn in
@@ -6297,18 +6296,50 @@ html[data-force-landscape] .stage {
   rotate: 2.5deg;
 }
 
-/* ---- box 6: the house of red particles (StageModel), turning in the box ---- */
+/* ---- box 6: the small map (StageMiniMap): the house picture drawn close, dimmed a little, on black, and a pale frame
+   round what the room is showing now ---- */
 .second-stage__box--small-map {
   display: block;
   overflow: hidden;
+  background: #0d0d0d;
+  border-color: #0d0d0d;
 }
 
-.stage-model {
+.stage-minimap {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+
+/* the picture is 4 : 3; the script draws it large and slides it so the frame stays in sight */
+.stage-minimap__map {
+  position: absolute;
+  left: 0;
+  top: 40px;
+  width: 176px;
+  height: 132px;
+}
+
+.stage-minimap__map img {
+  max-width: none;
   display: block;
   width: 100%;
   height: 100%;
+  filter: brightness(0.82) saturate(0.85);
+  user-select: none;
+  pointer-events: none;
+}
+
+.stage-minimap__view {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #f4f6cc;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.stage-minimap__view[hidden] {
+  display: none;
 }
 
 /* ---- the right panel of the second pages stays open on every screen (no fold button, see ResponsiveSidebar `fixed`) ---- */
@@ -6388,10 +6419,12 @@ html[data-force-landscape] .stage {
   outline: none;
 }
 
+/* the chosen drawing's cell is pressed in, as a pressed key of the tool bar */
 .drawing-shelf__item.is-selected {
-  background: #858775;
-  border-color: #525442;
-  box-shadow: inset 0 0 0 2px #1b1c0a;
+  background: #bbbcac;
+  border-color: #e3e4d2;
+  border-width: 1px 2px 2px 1px;
+  box-shadow: inset 2px 2px 0 #8b8d7c;
 }
 
 /* ---- box 5: the shelf's input key ---- */
@@ -6409,20 +6442,22 @@ html[data-force-landscape] .stage {
   width: 100%;
   height: 100%;
   padding: 0;
-  color: #e3e4d2;
-  background: #1b1c0a;
-  border: 1px solid #1b1c0a;
+  color: #eae2c4;
+  background: #5e4a42;
+  border: 1px solid #967666;
   border-radius: 0;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
   font: 10px/12px 'Helvetica Neue', Helvetica, Arial, sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
+/* until a drawing is chosen it is black as the pad's input key above; chosen, it turns the brown of the rule before */
 .drawing-shelf-input:disabled {
-  color: #9a9a9a;
-  background: #cfcfcf;
-  border-color: #b9b9b9;
+  color: #d3d5c2;
+  background: #1b1b1a;
+  border-color: #151412;
   cursor: default;
 }
 
@@ -7716,4 +7751,169 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
 
 .drawing-pad__hthumb:active {
   border-color: #646653 #e8e8da #e8e8da #646653;
+}
+
+/* ---- the drawing pad of the second pages in the right panel's colours: a pale sage group (#d3d5c2) set in the dark ground
+   with one-pixel black lines, the board and the colour's box in the field's lighter shade (#eceddf), the small keys raised,
+   and input and save black with pale lettering. Only colours and edges: the pad keeps its size. */
+.second-stage .drawing-pad {
+  background: #d3d5c2;
+  border-color: #151412;
+  box-shadow: inset 0 0 0 3px #1b1b1a, inset 4px 4px 0 #eceddf;
+}
+
+.second-stage .drawing-pad__canvas {
+  background: #eceddf;
+  border-color: #151412;
+}
+
+.second-stage .drawing-pad__colour {
+  background: #eceddf;
+  box-shadow: inset 0 0 0 1px #151412;
+}
+
+.second-stage .drawing-pad__hex {
+  color: #1b1b1a;
+}
+
+.second-stage .drawing-pad__arrow,
+.second-stage .drawing-pad__size,
+.second-stage .drawing-pad__clear,
+.second-stage .drawing-pad__expand {
+  color: #1b1b1a;
+  background-color: #c0c2ae;
+  box-shadow: inset 1px 1px 0 #eceddf, inset -1px -1px 0 #949684, 0 0 0 1px #151412;
+}
+
+.second-stage .drawing-pad__clear,
+.second-stage .drawing-pad__expand {
+  border-color: #151412;
+}
+
+.second-stage .drawing-pad__arrow:active:not(:disabled),
+.second-stage .drawing-pad__size:active:not(:disabled),
+.second-stage .drawing-pad__clear:active {
+  background-color: #a9ab98;
+  box-shadow: inset 2px 2px 0 #6f7165, 0 0 0 1px #151412;
+}
+
+.second-stage .drawing-pad__sep {
+  background: #151412;
+}
+
+.second-stage .drawing-pad__input {
+  color: #d3d5c2;
+  background: #1b1b1a;
+  border-color: #151412;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.second-stage .drawing-pad__input:active {
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px -1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.second-stage .drawing-pad__input.is-sent {
+  color: #fff;
+  background: #4aa3b4;
+  border-color: #4aa3b4;
+}
+
+/* ---- the large Paint window in the drawing pad's colours: pale sage (#d3d5c2) in a black frame with a black title bar,
+   one-pixel black lines, raised keys that sink when chosen, and the board in the pad's lighter shade (#eceddf). Colours
+   and edges only. */
+.paint {
+  --face: #d3d5c2;
+  --light: #eceddf;
+  --shade: #949684;
+  --dark: #151412;
+  --ink: #1b1b1a;
+  border: 3px solid #1b1b1a;
+  box-shadow: 0 0 0 1px #151412, 6px 8px 0 rgba(0, 0, 0, 0.25);
+}
+
+.paint .paint__title {
+  color: #d3d5c2;
+  background: #1b1b1a;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.paint .paint__wbtn,
+.paint .paint__tool,
+.paint .paint__size {
+  background-color: #c0c2ae;
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf, inset -2px -2px 0 #949684;
+}
+
+.paint .paint__colour {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.paint .paint__wbtn:active,
+.paint .paint__tool.is-pressed,
+.paint .paint__size.is-pressed,
+.paint .paint__tool:active:not(:disabled),
+.paint .paint__size:active {
+  background-color: #a9ab98;
+  border-color: #151412;
+  box-shadow: inset 2px 2px 0 #6f7165;
+}
+
+.paint .paint__colour.is-pressed {
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.55), inset -1px -1px 0 #eceddf;
+}
+
+.paint .paint__drop {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf, 2px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.paint .paint__sizes,
+.paint .paint__palette,
+.paint .paint__status span {
+  border: 1px solid #151412;
+  box-shadow: inset 1px 1px 0 #eceddf;
+}
+
+.paint .paint__now {
+  background: #eceddf;
+  border: 1px solid #151412;
+}
+
+.paint .paint__now i {
+  border: 1px solid #151412;
+}
+
+.paint .paint__sheet {
+  background: #595a52;
+  border: 1px solid #151412;
+}
+
+.paint .paint__canvas {
+  background-color: #eceddf;
+}
+
+.paint .paint__bar {
+  border: 1px solid #151412;
+}
+
+.paint .paint__sheet::-webkit-scrollbar {
+  background-color: #c0c2ae;
+  background-image: linear-gradient(45deg, #b2b4a0 25%, transparent 25%, transparent 75%, #b2b4a0 75%),
+    linear-gradient(45deg, #b2b4a0 25%, transparent 25%, transparent 75%, #b2b4a0 75%);
+}
+
+.paint .paint__sheet::-webkit-scrollbar-corner {
+  background: #d3d5c2;
+}
+
+.paint .paint__sheet::-webkit-scrollbar-thumb {
+  background: #d3d5c2;
+  border: 1px solid #151412;
+}
+
+.paint .paint__sheet::-webkit-scrollbar-button:single-button {
+  background-color: #d3d5c2;
+  border: 1px solid #151412;
 }

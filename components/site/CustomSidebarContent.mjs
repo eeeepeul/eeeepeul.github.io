@@ -21,7 +21,7 @@ const SPOTS = [
   { id: 'spot-04', label: 'spot 04', tone: '#d7d7d7', union: 'union-four' },
 ]
 
-const CUSTOM_PAGE_SIZE = 4
+const CUSTOM_PAGE_SIZE = 6 // six choices to a row: every row shows all it has, with nothing to page through
 const SWATCH_GAP = 3 // px; the same as the gap of .pixel-custom-swatch-track
 const CUSTOM_SECTIONS = [
   { key: 'match-color', label: '성냥색', itemCount: 4 },
@@ -352,8 +352,6 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
 
 function PixelCustomRow({ section, selectedIndex, onSelect }) {
   const [page, setPage] = useState(0)
-  // the title bar's minus box folds the group away (and a plus brings it back)
-  const [folded, setFolded] = useState(false)
   const pageCount = Math.ceil(section.itemCount / CUSTOM_PAGE_SIZE)
   const { firstItemIndex, trackWidth, trackOffset, swatchBasis } = getCustomRowLayout(
     section.itemCount,
@@ -363,7 +361,7 @@ function PixelCustomRow({ section, selectedIndex, onSelect }) {
   return createElement(
     'section',
     {
-      className: `pixel-custom-row${folded ? ' is-folded' : ''}`,
+      className: 'pixel-custom-row',
       'aria-label': section.label,
       'data-custom-label': section.label,
       'data-item-count': section.itemCount,
@@ -372,15 +370,8 @@ function PixelCustomRow({ section, selectedIndex, onSelect }) {
     createElement(
       'div',
       { className: 'pixel-custom-row-header' },
-      createElement('button', {
-        type: 'button',
-        className: 'max-rollout-toggle',
-        'aria-expanded': !folded,
-        'aria-label': folded ? `${section.label} 펼치기` : `${section.label} 접기`,
-        onClick: () => setFolded((value) => !value),
-      }),
       createElement('span', null, section.label),
-      pageCount > 1 && !folded
+      pageCount > 1
         ? createElement(
             'span',
             { className: 'pixel-custom-row-arrows' },
@@ -409,7 +400,7 @@ function PixelCustomRow({ section, selectedIndex, onSelect }) {
           )
         : null
     ),
-    folded ? null : createElement(
+    createElement(
       'div',
       { className: 'pixel-custom-swatches' },
       createElement(
@@ -468,16 +459,8 @@ export function CustomSidebarContent({ onInput }) {
   return createElement(
     'div',
     { className: 'figma-custom-sidebar pixel-custom-sidebar' },
-    createElement(
-      'div',
-      { className: 'pixel-sidebar-logo', 'aria-label': 'EPEUL' },
-      createElement('img', {
-        className: 'pixel-sidebar-logo-mark',
-        src: assetPath('media/custom-logo-rb.png'),
-        alt: '',
-        draggable: false,
-      })
-    ),
+    // the bar along the top, with nothing on it
+    createElement('div', { className: 'pixel-sidebar-logo', 'aria-hidden': 'true' }),
     createElement(PixelSidebarPreview, {
       matchColorIndex: selectedOptions['match-color'],
       expressionIndex: selectedOptions.expression,
