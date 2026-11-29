@@ -8,16 +8,10 @@ import {
   updateAccessory,
 } from '../../lib/character-accessories.mjs'
 import { assetPath } from '../../lib/asset-path.mjs'
-import {
-  FLAME_ATTACH_OFFSETS,
-  FLAME_COLOR_TONES,
-  MATCH_BODY_TONE,
-  MATCH_COLOR_TONES,
-  SHOE_ATTACH_OFFSETS,
-  SHOE_IMAGES,
-  SHOE_TONES,
-  SHOE_WIDTHS,
-} from '../../lib/character-customization.mjs'
+import { FLAME_COLOR_TONES, MATCH_COLOR_TONES } from '../../lib/character-customization.mjs'
+import { MATCH_FRAME } from '../../lib/match-figure-frame.mjs'
+import { CHOICES, FACE_CHOICES, FLAME_CHOICES, choiceOf, faceCloseSrc, flameCloseSrc, shoeCloseSrc } from '../../lib/match-parts.mjs'
+import { MatchFigure } from './MatchFigure.mjs'
 import { FOUL_NOTICE, THOUGHT_LENGTH, cleanThought, readMyThought, saveMyThought, subscribeMyThought } from '../../lib/match-thoughts.mjs'
 
 const SPOTS = [
@@ -27,16 +21,12 @@ const SPOTS = [
   { id: 'spot-04', label: 'spot 04', tone: '#d7d7d7', union: 'union-four' },
 ]
 
-const CUSTOM_PAGE_SIZE = 6 // six choices to a row: every row shows all it has, with nothing to page through
+const CUSTOM_PAGE_SIZE = 4 // four choices in sight; a row with more has arrows to turn to the rest
 const SWATCH_GAP = 3 // px; the same as the gap of .pixel-custom-swatch-track
-const MATCH_CHARACTER_SRC = assetPath('media/match-character.svg')
-const MATCH_CHARACTER_HEAD_SRC = assetPath('media/match-character-head.svg')
-const MATCH_CHARACTER_HEAD_AVATAR_SRC = assetPath('media/match-character-head-avatar.svg')
-const CUSTOM_SHOE_SRCS = SHOE_IMAGES.map((source) => assetPath(source))
 const CUSTOM_SECTIONS = [
   { key: 'match-color', label: '성냥색', itemCount: 4 },
-  { key: 'expression', label: '표정', itemCount: 6 },
-  { key: 'flame-shape', label: '불 형태', itemCount: 5 },
+  { key: 'expression', label: '표정', itemCount: FACE_CHOICES },
+  { key: 'flame-shape', label: '불 형태', itemCount: FLAME_CHOICES },
   { key: 'flame-color', label: '불 색', itemCount: 4 },
   { key: 'shoes', label: '신발', itemCount: 4 },
 ]
@@ -286,21 +276,27 @@ function ThoughtBox() {
   )
 }
 
+// the head of a match filling a small square: where the whole match lies so that its head fills it
+const HEAD = MATCH_FRAME.head
+const HEAD_CLOSE = Object.freeze({
+  height: `${90 / (HEAD.bottom - HEAD.top)}%`,
+  top: `${5 - (HEAD.top / (HEAD.bottom - HEAD.top)) * 90}%`,
+  transform: `translateX(-${((HEAD.left + HEAD.right) / 2) * 100}%)`,
+})
+
 export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeIndex, flameColorIndex, flameShapeIndex }) {
-  const matchTone = MATCH_COLOR_TONES[Number.isInteger(matchColorIndex) ? matchColorIndex : 0]
-  const expressionSrc = Number.isInteger(expressionIndex)
-    ? assetPath(`media/expression-${String(expressionIndex + 1).padStart(2, '0')}.png`)
-    : null
-  const expressionIsCompact = expressionIndex === 0 || expressionIndex === 4 || expressionIndex === 5
-  const expressionAvatarIsAngry = expressionIndex === 4
-  const expressionFillSrc = expressionIndex === 1 ? assetPath('media/expression-02-fill.svg') : null
-  const shoeTone = SHOE_TONES[Number.isInteger(shoeIndex) ? shoeIndex : 0]
-  const shoeSrc = CUSTOM_SHOE_SRCS[Number.isInteger(shoeIndex) ? shoeIndex : 0]
-  const flameTone = FLAME_COLOR_TONES[Number.isInteger(flameColorIndex) ? flameColorIndex : 0]
-  const flameShapeSrc = Number.isInteger(flameShapeIndex)
-    ? assetPath(`media/flame-shape-${String(flameShapeIndex + 1).padStart(2, '0')}.png`)
-    : null
-  const toolExpressionSrc = expressionSrc ?? assetPath('media/expression-01.png')
+  const customization = {
+    'match-color': matchColorIndex,
+    expression: expressionIndex,
+    'flame-color': flameColorIndex,
+    'flame-shape': flameShapeIndex,
+    shoes: shoeIndex,
+  }
+  const head = choiceOf(matchColorIndex) ?? 0
+  const face = choiceOf(expressionIndex, FACE_CHOICES) ?? 0
+  const shoe = choiceOf(shoeIndex) ?? 0
+  const matchTone = MATCH_COLOR_TONES[head]
+  const flameTone = FLAME_COLOR_TONES[choiceOf(flameColorIndex) ?? 0]
 
   return createElement(
     'section',
@@ -311,66 +307,8 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
       { className: 'pixel-sidebar-preview-frame' },
       createElement(
         'span',
-        {
-          className: 'pixel-sidebar-character',
-          'aria-hidden': 'true',
-          style: { '--character-tone': MATCH_BODY_TONE, '--shoe-tone': shoeTone },
-        },
-        flameShapeSrc
-          ? createElement('span', {
-              className: 'pixel-sidebar-character-flame',
-              'data-flame-src': flameShapeSrc,
-              'aria-hidden': 'true',
-              style: {
-                '--character-flame-color': flameTone,
-                '--character-flame-image': `url(${flameShapeSrc})`,
-                '--character-flame-offset-x': FLAME_ATTACH_OFFSETS[flameShapeIndex] ?? '0%',
-              },
-            })
-          : null,
-        createElement('i', {
-          className: 'pixel-sidebar-character-silhouette',
-          'data-silhouette-src': MATCH_CHARACTER_SRC,
-          style: { '--match-character-image': `url(${MATCH_CHARACTER_SRC})` },
-        }),
-        createElement('i', {
-          className: 'pixel-sidebar-character-head',
-          'data-head-src': MATCH_CHARACTER_HEAD_SRC,
-          style: {
-            '--character-head-tone': matchTone,
-            '--match-character-head-image': `url(${MATCH_CHARACTER_HEAD_SRC})`,
-          },
-        }),
-        expressionFillSrc
-          ? createElement('img', {
-              className: 'pixel-sidebar-character-expression-fill',
-              src: expressionFillSrc,
-              'data-expression-fill-src': expressionFillSrc,
-              alt: '',
-              draggable: false,
-            })
-          : null,
-        expressionSrc
-          ? createElement('img', {
-              className: `pixel-sidebar-character-expression${expressionIsCompact ? ' pixel-sidebar-expression-compact' : ''}`,
-              src: expressionSrc,
-              'data-expression-src': expressionSrc,
-              alt: '',
-              draggable: false,
-            })
-          : null,
-        Number.isInteger(shoeIndex)
-          ? createElement('i', {
-              className: 'pixel-sidebar-character-shoe',
-              'data-shoe-src': shoeSrc,
-              'data-shoe-index': String(shoeIndex),
-              style: {
-                '--character-shoe-image': `url(${shoeSrc})`,
-                '--character-shoe-offset-x': SHOE_ATTACH_OFFSETS[shoeIndex] ?? '0%',
-                '--character-shoe-width': SHOE_WIDTHS[shoeIndex] ?? '73%',
-              },
-            })
-          : null,
+        { className: 'pixel-sidebar-character', 'aria-hidden': 'true' },
+        createElement(MatchFigure, { customization }),
         createElement(AccessoryLayer)
       ),
       createElement(
@@ -378,24 +316,11 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
         { className: 'pixel-sidebar-tool-stack', 'aria-hidden': 'true' },
         createElement(
           'span',
-          {
-            className: 'pixel-sidebar-tool-expression',
-            'data-preview-tool': 'expression',
-            'data-expression-src': toolExpressionSrc,
-            style: {
-              '--tool-head-tone': matchTone,
-              '--tool-head-image': `url(${MATCH_CHARACTER_HEAD_AVATAR_SRC})`,
-            },
-          },
+          { className: 'pixel-sidebar-tool-expression', 'data-preview-tool': 'expression' },
           createElement(
             'i',
-            { className: 'pixel-sidebar-tool-head' },
-            createElement('img', {
-              className: 'pixel-sidebar-tool-expression-art',
-              src: toolExpressionSrc,
-              alt: '',
-              draggable: false,
-            })
+            { className: 'pixel-sidebar-tool-head', style: HEAD_CLOSE },
+            createElement(MatchFigure, { customization: { 'match-color': head, expression: face } })
           )
         ),
         createElement(
@@ -408,62 +333,18 @@ export function PixelSidebarPreview({ matchColorIndex, expressionIndex, shoeInde
           createElement('i', { className: 'pixel-sidebar-tool-match-color' }),
           createElement('i', { className: 'pixel-sidebar-tool-flame-color' })
         ),
-        createElement('span', {
-          className: 'pixel-sidebar-tool-shoes',
-          'data-preview-tool': 'shoes',
-          'data-shoe-src': shoeSrc,
-          style: {
-            '--tool-shoe-tone': shoeTone,
-            '--tool-shoe-image': `url(${shoeSrc})`,
-          },
-        }),
+        createElement(
+          'span',
+          { className: 'pixel-sidebar-tool-shoes', 'data-preview-tool': 'shoes' },
+          createElement('img', { src: shoeCloseSrc(shoe), alt: '', draggable: false })
+        ),
         createElement('span', { className: 'pixel-sidebar-tool-spare', 'data-preview-tool': 'spare' })
       ),
       createElement(
         'span',
-        {
-          className: 'pixel-sidebar-avatar-small',
-          'aria-hidden': 'true',
-          style: {
-            '--avatar-head-tone': matchTone,
-            '--avatar-body-tone': MATCH_BODY_TONE,
-            '--avatar-head-image': `url(${MATCH_CHARACTER_HEAD_AVATAR_SRC})`,
-          },
-        },
-        flameShapeSrc
-          ? createElement('i', {
-              className: 'pixel-sidebar-avatar-flame',
-              'data-flame-src': flameShapeSrc,
-              style: {
-                '--avatar-flame-color': flameTone,
-                '--avatar-flame-image': `url(${flameShapeSrc})`,
-                '--avatar-flame-offset-x': FLAME_ATTACH_OFFSETS[flameShapeIndex] ?? '0%',
-              },
-            })
-          : null,
-        createElement('i', {
-          className: 'pixel-sidebar-avatar-face',
-          'data-avatar-head-src': MATCH_CHARACTER_HEAD_AVATAR_SRC,
-        }),
-        expressionFillSrc
-          ? createElement('img', {
-              className: 'pixel-sidebar-avatar-expression-fill',
-              src: expressionFillSrc,
-              'data-expression-fill-src': expressionFillSrc,
-              alt: '',
-              draggable: false,
-            })
-          : null,
-        expressionSrc
-          ? createElement('img', {
-          className: `pixel-sidebar-avatar-expression${expressionIsCompact ? ' pixel-sidebar-expression-compact' : ''}${expressionAvatarIsAngry ? ' pixel-sidebar-expression-angry' : ''}`,
-              src: expressionSrc,
-              'data-expression-src': expressionSrc,
-              alt: '',
-              draggable: false,
-            })
-          : null,
-        createElement('i', { className: 'pixel-sidebar-avatar-body' })
+        { className: 'pixel-sidebar-avatar-small', 'aria-hidden': 'true' },
+        // the match's head and flame close up (the square cuts off the rest)
+        createElement(MatchFigure, { customization: { ...customization, shoes: undefined } })
       )
     )
   )
@@ -535,22 +416,17 @@ function PixelCustomRow({ section, selectedIndex, onSelect }) {
           const isFlameShape = section.key === 'flame-shape'
           const style = {
             flexBasis: swatchBasis,
-            ...(section.key === 'shoes'
-              ? { '--shoe-tone': SHOE_TONES[itemIndex], '--shoe-image': `url(${CUSTOM_SHOE_SRCS[itemIndex]})` }
-              : {}),
-            ...(section.key === 'match-color'
-              ? {
-                  '--match-tone': MATCH_COLOR_TONES[itemIndex],
-                  '--swatch-image': `url(${assetPath(`media/custom-swatch-match-${itemIndex + 1}.png`)})`,
-                }
-              : {}),
-            ...(section.key === 'flame-color'
-              ? {
-                  '--flame-tone': FLAME_COLOR_TONES[itemIndex],
-                  '--swatch-image': `url(${assetPath(`media/custom-swatch-flame-${itemIndex + 1}.png`)})`,
-                }
-              : {}),
+            ...(section.key === 'match-color' ? { '--match-tone': MATCH_COLOR_TONES[itemIndex] } : {}),
+            ...(section.key === 'flame-color' ? { '--flame-tone': FLAME_COLOR_TONES[itemIndex] } : {}),
           }
+          // the choices that are drawings show the drawing
+          const picture = isExpression
+            ? { className: 'pixel-expression-shape', src: faceCloseSrc(itemIndex) }
+            : isFlameShape
+              ? { className: 'pixel-flame-shape', src: flameCloseSrc(itemIndex) }
+              : section.key === 'shoes'
+                ? { className: 'pixel-shoe-shape', src: shoeCloseSrc(itemIndex) }
+                : null
 
           return createElement(
             'button',
@@ -564,21 +440,7 @@ function PixelCustomRow({ section, selectedIndex, onSelect }) {
               onClick: () => onSelect(section.key, itemIndex),
               style,
             },
-            isExpression
-              ? createElement('img', {
-                  className: `pixel-expression-shape${itemIndex === 5 ? ' pixel-expression-shape-compact' : ''}`,
-                  src: assetPath(`media/expression-${String(itemIndex + 1).padStart(2, '0')}.png`),
-                  alt: '',
-                  draggable: false,
-                })
-              : isFlameShape
-              ? createElement('img', {
-                  className: 'pixel-flame-shape',
-                  src: assetPath(`media/flame-shape-${String(itemIndex + 1).padStart(2, '0')}.png`),
-                  alt: '',
-                  draggable: false,
-                })
-              : null
+            picture ? createElement('img', { ...picture, alt: '', draggable: false }) : null
           )
         })
       )
