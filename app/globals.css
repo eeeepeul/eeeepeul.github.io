@@ -8099,11 +8099,11 @@ body:has(.second-stage :is(button, a[href], select, summary, label, [role='butto
   top: 34px;
   left: 50%;
   margin: 0;
-  padding: 12px 20px;
+  padding: 6px 11px;
   color: #1b1b1a;
   background: #fff;
   font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
-  font-size: 18px;
+  font-size: 15px;
   white-space: nowrap;
   transform: translateX(-50%);
   /* a drag begun on it still moves the view */
