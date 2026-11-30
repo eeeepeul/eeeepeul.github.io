@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { FAKE_DAY_LEAST, FAKE_DAY_MOST, dayBounds, fakeVisitTimes, latestWeekday, monthVisitCounts, visitsOfDay } from '../lib/visit-record.mjs'
+import { StageRoomStatus } from '../components/site/StageRoomStatus.mjs'
 import { busyBlocks, visitBars } from '../components/site/StageVisitors.mjs'
 
 const later = new Date(2026, 11, 31, 23, 59).getTime()
@@ -35,11 +38,16 @@ test('the calendar and the visitor record give a day the same number', () => {
   const counts = monthVisitCounts(real, 2026, 10, later)
   assert.equal(Object.keys(counts).length, 30)
   assert.equal(counts[20], visitsOfDay(real, 2026, 10, 20, later).length)
-  for (const source of ['StageCalendar', 'StageVisitors']) {
+  for (const source of ['StageCalendar', 'StageVisitors', 'StageRoomStatus']) {
     const code = readFileSync(new URL(`../components/site/${source}.mjs`, import.meta.url), 'utf8')
     assert.match(code, /from '\.\.\/\.\.\/lib\/visit-record\.mjs'/)
     assert.match(code, /useSharedVisits\(/)
   }
+})
+
+test('the M of the status bar is today’s visitors, and counts nobody before the page knows the time', () => {
+  const html = renderToStaticMarkup(createElement(StageRoomStatus))
+  assert.match(html, /title="오늘 방문자 수">M: --<\/output>/)
 })
 
 test('a day of the week means the latest such day, today or before', () => {
